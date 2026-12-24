@@ -1,22 +1,15 @@
 import type { Metadata } from "next";
-import { Inter, Fraunces } from "next/font/google";
+import { Instrument_Sans } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import ThemeScript from "@/components/ThemeScript";
+import Toaster from "@/components/Toaster";
 import SessionProvider from "@/components/SessionProvider";
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
+const instrument = Instrument_Sans({
+  variable: "--font-instrument",
+  subsets: ["latin", "latin-ext"],
   display: "swap",
-});
-
-// Optical-size axis lets the display face tighten up at large sizes.
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
-  subsets: ["latin"],
-  display: "swap",
-  axes: ["SOFT", "WONK", "opsz"],
 });
 
 export const metadata: Metadata = {
@@ -33,8 +26,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      // Graphite (dark) is the default look; ThemeScript switches to light
+      // before paint for anyone who chose it with the toggle.
+      data-theme="dark"
       suppressHydrationWarning
-      className={`${inter.variable} ${fraunces.variable}`}
+      className={instrument.variable}
     >
       <body className="min-h-full">
         <ThemeScript />
@@ -45,6 +41,7 @@ export default function RootLayout({
           Skip to content
         </a>
         <SessionProvider>{children}</SessionProvider>
+        <Toaster />
         <Analytics />
       </body>
     </html>

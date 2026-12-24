@@ -23,13 +23,12 @@ export default async function SearchPage() {
 function SearchFallback() {
   return (
     <main className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6">
-      <div className="skeleton mb-8 h-12 max-w-2xl" />
       <div className="skeleton mb-6 h-8 w-56" />
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-4 sm:gap-y-9 md:grid-cols-3 xl:grid-cols-4">
         {Array.from({ length: 8 }).map((_, i) => (
-          <div key={i} className="card overflow-hidden">
-            <div className="skeleton aspect-square !rounded-none" />
-            <div className="flex flex-col gap-2 p-3">
+          <div key={i}>
+            <div className="skeleton aspect-[4/5]" />
+            <div className="flex flex-col gap-2 pt-3">
               <div className="skeleton h-3 w-full" />
               <div className="skeleton h-3 w-2/3" />
             </div>

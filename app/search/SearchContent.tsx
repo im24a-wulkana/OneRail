@@ -3,15 +3,18 @@
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, ArrowLeft, Filter, Heart, SearchX, Shirt } from 'lucide-react';
+import { AlertTriangle, Heart } from 'lucide-react';
 import type { Item, Filters, Platform } from '@/lib/types';
-import FilterPanel, { countActiveFilters } from '@/components/FilterPanel';
+import Odometer from '@/components/Odometer';
+import FilterPanel, { Section, countActiveFilters } from '@/components/FilterPanel';
 import ResultsGrid, { applyFilters, type SortKey } from '@/components/ResultsGrid';
+import SortMenu from '@/components/SortMenu';
+import Switch from '@/components/Switch';
 import SearchBar from '@/components/SearchBar';
 import SearchHistory from '@/components/SearchHistory';
 import SaveSearchButton from '@/components/SaveSearchButton';
 import ListingDetail from '@/components/ListingDetail';
-import { PLATFORMS, LIVE_PLATFORM_COUNT, spellNumber } from '@/lib/platforms';
+import { LIVE_PLATFORM_COUNT, spellNumber } from '@/lib/platforms';
 import { recordSearch } from '@/lib/history';
 import { useFavorites } from '@/lib/useFavorites';
 
@@ -115,134 +118,42 @@ export default function SearchContent() {
 
   if (!query) {
     return (
-      <main id="main" className="mx-auto max-w-2xl px-4 py-24 text-center sm:px-6">
-        <SearchX size={30} className="mx-auto text-[var(--text-faint)]" strokeWidth={1.5} />
-        <h1 className="mt-4 font-display text-2xl">What are you hunting for?</h1>
-        <p className="mt-2 text-sm text-[var(--text-muted)]">
-          Enter a brand, garment, or size to search {spellNumber(LIVE_PLATFORM_COUNT)}{' '}
-          marketplaces at once.
-        </p>
-        <div className="mt-8">
+      <main id="main" className="mx-auto max-w-2xl px-4 py-14 sm:px-6 sm:py-24">
+        <h1 className="font-display text-3xl">What are you looking for?</h1>
+        <div className="mt-6">
           <SearchBar autoFocus />
         </div>
-        <SearchHistory className="mt-8 text-left" />
-        <Link
-          href="/"
-          className="mt-6 inline-flex items-center gap-1.5 text-sm text-[var(--text-muted)] transition hover:text-[var(--accent)]"
-        >
-          <ArrowLeft size={15} />
-          Back to home
-        </Link>
+        <SearchHistory className="mt-10" />
       </main>
     );
   }
 
   return (
-    <main id="main" className="mx-auto max-w-[1400px] px-4 py-5 sm:px-6 sm:py-8">
-      <Link
-        href="/"
-        className="mb-4 inline-flex items-center gap-1.5 text-sm text-[var(--text-muted)] transition hover:text-[var(--accent)]"
-      >
-        <ArrowLeft size={15} />
-        Back to home
-      </Link>
-
-      <div className="mb-5 max-w-2xl sm:mb-8">
-        {/* Keyed on the query so the input follows the URL when it changes
-            without typing — a recent-search chip, or Back/Forward. */}
-        <SearchBar key={query} initialQuery={query} size="md" />
-        <SearchHistory className="mt-4" limit={6} />
-      </div>
-
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3 sm:mb-6 sm:gap-4">
-        <div>
-          <h1 className="font-display text-2xl sm:text-3xl">
+    <main id="main" className="mx-auto max-w-[1400px] px-4 pb-16 pt-5 sm:px-6 sm:pt-7">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 sm:mb-6">
+        <div className="min-w-0">
+          <h1 className="font-display text-2xl [overflow-wrap:anywhere] sm:text-[28px]">
             {query}
           </h1>
           <p className="mt-1 text-sm text-[var(--text-muted)]" aria-live="polite">
             {isLoading ? (
               `Searching ${spellNumber(LIVE_PLATFORM_COUNT)} marketplaces…`
             ) : (
-              <>
-                <span className="tnum font-medium text-[var(--text)]">{visibleCount}</span>{' '}
-                {visibleCount === 1 ? 'listing' : 'listings'}
-                {activeFilters > 0 && items.length !== visibleCount && (
-                  <span className="text-[var(--text-faint)]"> of {items.length}</span>
-                )}
-              </>
+              <span className="tnum">
+                <Odometer value={visibleCount} />
+                {activeFilters > 0 && items.length !== visibleCount
+                  ? ` of ${items.length.toLocaleString('en-US')} listings`
+                  : visibleCount === 1
+                    ? ' listing'
+                    : ' listings'}
+              </span>
             )}
           </p>
         </div>
 
-        {/* On a phone these secondary toggles each wrapped onto their own
-            full-width row, pushing the listings themselves below the fold.
-            Scrolling them sideways keeps them reachable without spending the
-            vertical space the results need. */}
-        <div className="swipe-row -mx-4 flex w-[calc(100%+2rem)] items-center justify-start gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+        <div className="-ml-4 flex w-[calc(100%+1rem)] items-center justify-between gap-1 sm:ml-0 sm:w-auto">
           <SaveSearchButton query={query} filters={filters} items={items} />
-
-          {(nonApparelFiltered > 0 || !apparelOnly) && (
-            <button
-              type="button"
-              onClick={() => setApparelOnly((v) => !v)}
-              className="btn btn-ghost shrink-0 whitespace-nowrap text-sm"
-              title={
-                apparelOnly
-                  ? 'Show fragrance, cosmetics and other non-wearable listings'
-                  : 'Hide listings that are not clothing or accessories'
-              }
-            >
-              <Shirt size={15} />
-              {apparelOnly ? (
-                <>
-                  <span className="tnum">{nonApparelFiltered}</span> non-clothing hidden
-                </>
-              ) : (
-                'Clothing only'
-              )}
-            </button>
-          )}
-
-          {(filteredOut > 0 || !strict) && (
-            <button
-              type="button"
-              onClick={() => setStrict((v) => !v)}
-              className="btn btn-ghost shrink-0 whitespace-nowrap text-sm"
-              title={
-                strict
-                  ? 'Show listings that only loosely match your search'
-                  : 'Hide listings that don’t closely match your search'
-              }
-            >
-              {strict ? (
-                <>
-                  <Filter size={15} />
-                  <span className="tnum">{filteredOut}</span> loose match
-                  {filteredOut === 1 ? '' : 'es'} hidden
-                </>
-              ) : (
-                <>
-                  <Filter size={15} />
-                  Hide loose matches
-                </>
-              )}
-            </button>
-          )}
-          <label htmlFor="sort" className="sr-only">
-            Sort results
-          </label>
-          <select
-            id="sort"
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as SortKey)}
-            className="field !w-auto !py-2 text-sm"
-          >
-            {SORT_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+          <SortMenu value={sortBy} options={SORT_OPTIONS} onChange={setSortBy} />
         </div>
       </div>
 
@@ -256,28 +167,31 @@ export default function SearchContent() {
         </div>
       )}
 
-      {/* Result-source summary: shows which marketplaces actually returned rows. */}
-      {!isLoading && !error && items.length > 0 && (
-        <div className="swipe-row -mx-4 mb-5 flex w-[calc(100%+2rem)] items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
-          {Object.entries(counts).map(([id, count]) => (
-            <span
-              key={id}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-[var(--r-pill)] border border-[var(--hairline)] px-2.5 py-1 text-xs text-[var(--text-muted)]"
-            >
-              <span
-                className="h-1.5 w-1.5 rounded-full"
-                style={{ backgroundColor: PLATFORMS[id as Platform].color }}
-                aria-hidden="true"
-              />
-              {PLATFORMS[id as Platform].label}
-              <span className="tnum text-[var(--text-faint)]">{count}</span>
-            </span>
-          ))}
-        </div>
-      )}
-
-      <div className="flex flex-col gap-6 md:flex-row md:gap-8">
-        <FilterPanel filters={filters} onFiltersChange={setFilters} counts={counts} />
+      <div className="flex flex-col gap-5 md:flex-row md:gap-8">
+        <FilterPanel filters={filters} onFiltersChange={setFilters} counts={counts}>
+          {(nonApparelFiltered > 0 || !apparelOnly || filteredOut > 0 || !strict) && (
+            <Section title="Hide from results">
+              {(nonApparelFiltered > 0 || !apparelOnly) && (
+                <Switch
+                  checked={apparelOnly}
+                  onChange={() => setApparelOnly((v) => !v)}
+                  count={apparelOnly ? nonApparelFiltered : undefined}
+                >
+                  Not clothing
+                </Switch>
+              )}
+              {(filteredOut > 0 || !strict) && (
+                <Switch
+                  checked={strict}
+                  onChange={() => setStrict((v) => !v)}
+                  count={strict ? filteredOut : undefined}
+                >
+                  Loose matches
+                </Switch>
+              )}
+            </Section>
+          )}
+        </FilterPanel>
 
         <div className="min-w-0 flex-1">
           <ResultsGrid
@@ -297,7 +211,7 @@ export default function SearchContent() {
       {requiresAuth && (
         <div className="fixed inset-0 z-[75] flex items-end justify-center sm:items-center sm:p-6">
           <div
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/60"
             onClick={dismissAuthPrompt}
             aria-hidden="true"
           />

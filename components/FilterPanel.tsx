@@ -1,13 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import { SlidersHorizontal, X } from 'lucide-react';
+import { Check, ChevronDown, X } from 'lucide-react';
 import type { Filters, Gender, Platform } from '@/lib/types';
 import { PLATFORMS, LIVE_PLATFORM_IDS } from '@/lib/platforms';
 import { CATEGORIES, categoryOfSubcategory, normalizeCategoryIds } from '@/lib/categories';
 import { GENDERS } from '@/lib/gender';
 import { selectedSizes } from '@/lib/filters';
 import { SIZE_GROUPS, type SizeGroupId } from '@/lib/sizes';
+import PriceSlider from './PriceSlider';
+import { useGlide } from '@/lib/useGlide';
 
 const CONDITIONS = ['new', 'like new', 'good', 'fair'];
 
@@ -16,6 +18,8 @@ interface FilterPanelProps {
   onFiltersChange: (filters: Filters) => void;
   /** Per-platform result counts, used to annotate the platform list. */
   counts?: Partial<Record<Platform, number>>;
+  /** Extra section at the end of the panel. */
+  children?: React.ReactNode;
 }
 
 export function countActiveFilters(f: Filters): number {
@@ -38,9 +42,15 @@ function toggle<T>(list: T[] | undefined, value: T): T[] | undefined {
   return next.length ? next : undefined;
 }
 
-export default function FilterPanel({ filters, onFiltersChange, counts }: FilterPanelProps) {
+export default function FilterPanel({
+  filters,
+  onFiltersChange,
+  counts,
+  children,
+}: FilterPanelProps) {
   const [open, setOpen] = useState(false);
   const [sizeGroup, setSizeGroup] = useState<SizeGroupId>('alpha');
+  const { container: sizeTabs, marker: sizeMarker } = useGlide<HTMLDivElement>(sizeGroup);
   const active = countActiveFilters(filters);
 
   const activeSizeGroup = SIZE_GROUPS.find((g) => g.id === sizeGroup) ?? SIZE_GROUPS[0];
@@ -87,28 +97,31 @@ export default function FilterPanel({ filters, onFiltersChange, counts }: Filter
   };
 
   const body = (
-    <div className="flex flex-col gap-6">
-      <Section title="Gender">
-        <div className="flex flex-wrap gap-1.5">
-          {GENDERS.map(({ id, label }) => (
-            <Chip
-              key={id}
-              selected={filters.genders?.includes(id) ?? false}
-              onClick={() => toggleGender(id)}
-            >
-              {label}
-            </Chip>
-          ))}
-        </div>
+    <div>
+      <Section title="Gender" count={filters.genders?.length}>
+        {GENDERS.map(({ id, label }) => (
+          <CheckRow
+            key={id}
+            checked={filters.genders?.includes(id) ?? false}
+            onChange={() => toggleGender(id)}
+          >
+            {label}
+          </CheckRow>
+        ))}
         {filters.genders?.length ? (
-          <p className="mt-2 text-[11px] leading-snug text-[var(--text-faint)]">
+          <p className="mt-1 text-[13px] leading-snug text-[var(--text-faint)]">
             Listings with no gender stated are kept as unisex.
           </p>
         ) : null}
       </Section>
 
       <Section title="Price">
-        <div className="flex items-center gap-2">
+        <PriceSlider
+          min={filters.minPrice}
+          max={filters.maxPrice}
+          onChange={(minPrice, maxPrice) => onFiltersChange({ ...filters, minPrice, maxPrice })}
+        />
+        <div className="grid grid-cols-2 gap-2">
           <input
             type="number"
             inputMode="decimal"
@@ -117,9 +130,8 @@ export default function FilterPanel({ filters, onFiltersChange, counts }: Filter
             value={filters.minPrice ?? ''}
             onChange={(e) => priceHandler('minPrice')(e.target.value)}
             aria-label="Minimum price"
-            className="field tnum !py-2 text-sm"
+            className="field tnum !px-2.5 !py-1.5 text-sm"
           />
-          <span className="text-[var(--text-faint)]">–</span>
           <input
             type="number"
             inputMode="decimal"
@@ -128,19 +140,25 @@ export default function FilterPanel({ filters, onFiltersChange, counts }: Filter
             value={filters.maxPrice ?? ''}
             onChange={(e) => priceHandler('maxPrice')(e.target.value)}
             aria-label="Maximum price"
-            className="field tnum !py-2 text-sm"
+            className="field tnum !px-2.5 !py-1.5 text-sm"
           />
         </div>
       </Section>
 
-      <Section title="Size">
+      <Section title="Size" count={sizes.length}>
         {/* Grailed indexes clothing, waist, shoe and tailoring sizes in
             separate namespaces, so the picker mirrors those groups. */}
         <div
+          ref={sizeTabs}
           role="tablist"
           aria-label="Size category"
-          className="mb-2.5 flex flex-wrap gap-1"
+          className="relative mb-3 flex justify-between border-b border-[var(--hairline)]"
         >
+          <span
+            ref={sizeMarker}
+            aria-hidden="true"
+            className="pointer-events-none absolute border-b-2 border-[var(--text)]"
+          />
           {SIZE_GROUPS.map((group) => {
             const active = group.id === sizeGroup;
             const picked = group.options.filter((o) => sizes.includes(o.value)).length;
@@ -150,159 +168,119 @@ export default function FilterPanel({ filters, onFiltersChange, counts }: Filter
                 type="button"
                 role="tab"
                 aria-selected={active}
+                aria-label={picked ? `${group.label}, ${picked} selected` : group.label}
+                data-glide-active={active}
                 onClick={() => setSizeGroup(group.id)}
-                className={`rounded-[var(--r-sm)] px-2 py-1 text-[11px] font-medium transition ${
+                className={`relative -mb-px py-2 text-[13px] transition-colors ${
                   active
-                    ? 'bg-[var(--accent-wash)] text-[var(--accent)]'
+                    ? 'text-[var(--text)]'
                     : 'text-[var(--text-faint)] hover:text-[var(--text)]'
-                }`}
+                } ${picked ? 'font-semibold' : ''}`}
               >
-                {group.label}
-                {picked > 0 && (
-                  <span className="tnum ml-1 rounded-[var(--r-pill)] bg-[var(--accent)] px-1 text-[10px] text-[var(--accent-contrast)]">
-                    {picked}
-                  </span>
-                )}
+                {group.label.replace(' (US)', '')}
               </button>
             );
           })}
         </div>
 
-        <div className="thin-scroll flex max-h-44 flex-wrap gap-1.5 overflow-y-auto">
-          {activeSizeGroup.options.map((option) => (
-            <Chip
-              key={option.value}
-              selected={sizes.includes(option.value)}
-              title={option.label}
-              onClick={() => toggleSize(option.value)}
-            >
-              {option.label}
-            </Chip>
-          ))}
+        <div
+          className={`thin-scroll grid max-h-48 gap-1.5 overflow-y-auto ${
+            activeSizeGroup.options.some((o) => o.label.length > 5)
+              ? 'grid-cols-2'
+              : 'grid-cols-4'
+          }`}
+        >
+          {activeSizeGroup.options.map((option) => {
+            const selected = sizes.includes(option.value);
+            return (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => toggleSize(option.value)}
+                className={`tnum rounded-[var(--r-sm)] py-2 text-[13px] transition-colors ${
+                  selected
+                    ? 'bg-[var(--accent)] font-medium text-[var(--accent-contrast)]'
+                    : 'bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:bg-[var(--accent-wash)] hover:text-[var(--text)]'
+                }`}
+              >
+                {option.label}
+              </button>
+            );
+          })}
         </div>
-
-        {sizes.length > 0 && (
-          <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-[var(--text-faint)]">
-            <span className="truncate" title={sizes.join(', ')}>
-              {sizes.length} selected: {sizes.join(', ')}
-            </span>
-            <button
-              type="button"
-              onClick={() => onFiltersChange({ ...filters, size: undefined, sizes: undefined })}
-              className="shrink-0 font-medium text-[var(--accent)] hover:underline"
-            >
-              Clear
-            </button>
-          </div>
-        )}
       </Section>
 
-      <Section title="Type">
-        <div className="flex flex-wrap gap-1.5">
-          {CATEGORIES.map((category) => (
-            <Chip
-              key={category.id}
-              selected={categories.includes(category.id)}
-              onClick={() => toggleCategory(category.id)}
-            >
-              {category.label}
-            </Chip>
-          ))}
-        </div>
-
-        {/* Subcategories appear under each picked category. Picking none keeps
-            the whole category; picking some narrows it to just those. */}
-        {CATEGORIES.filter((c) => categories.includes(c.id)).map((category) => (
-          <div
-            key={category.id}
-            className="mt-3 border-l-2 border-[var(--hairline)] pl-2.5"
-          >
-            <p className="mb-1.5 text-[11px] font-medium text-[var(--text-faint)]">
-              {category.label}
-            </p>
-            <div className="flex flex-wrap gap-1">
-              {category.subcategories.map((sub) => (
-                <Chip
-                  key={sub.id}
-                  small
-                  selected={subcategories.includes(sub.id)}
-                  onClick={() => toggleSubcategory(sub.id)}
-                >
-                  {sub.label}
-                </Chip>
-              ))}
+      <Section title="Type" count={categories.length}>
+        {CATEGORIES.map((category) => {
+          const checked = categories.includes(category.id);
+          return (
+            <div key={category.id}>
+              <CheckRow checked={checked} onChange={() => toggleCategory(category.id)}>
+                {category.label}
+              </CheckRow>
+              {/* Picking no subcategory keeps the whole category; picking some
+                  narrows it to just those. */}
+              {checked && (
+                <div className="mb-1.5 pl-[26px]">
+                  {category.subcategories.map((sub) => (
+                    <CheckRow
+                      key={sub.id}
+                      checked={subcategories.includes(sub.id)}
+                      onChange={() => toggleSubcategory(sub.id)}
+                    >
+                      {sub.label}
+                    </CheckRow>
+                  ))}
+                </div>
+              )}
             </div>
-          </div>
+          );
+        })}
+      </Section>
+
+      <Section title="Condition" count={filters.condition ? 1 : 0}>
+        {CONDITIONS.map((condition) => {
+          const selected = filters.condition === condition;
+          return (
+            <CheckRow
+              key={condition}
+              checked={selected}
+              onChange={() =>
+                onFiltersChange({ ...filters, condition: selected ? undefined : condition })
+              }
+            >
+              <span className="inline-block first-letter:uppercase">{condition}</span>
+            </CheckRow>
+          );
+        })}
+      </Section>
+
+      <Section title="Marketplace" count={filters.platforms?.length}>
+        {LIVE_PLATFORM_IDS.map((id) => (
+          <CheckRow
+            key={id}
+            checked={filters.platforms?.includes(id) ?? false}
+            onChange={() => togglePlatform(id)}
+            count={counts?.[id]}
+          >
+            {PLATFORMS[id].label}
+          </CheckRow>
         ))}
       </Section>
 
-      <Section title="Condition">
-        <div className="flex flex-wrap gap-1.5">
-          {CONDITIONS.map((condition) => {
-            const selected = filters.condition === condition;
-            return (
-              <button
-                key={condition}
-                type="button"
-                aria-pressed={selected}
-                onClick={() =>
-                  onFiltersChange({ ...filters, condition: selected ? undefined : condition })
-                }
-                className={`rounded-[var(--r-sm)] border px-2.5 py-1.5 text-xs font-medium capitalize transition ${
-                  selected
-                    ? 'border-[var(--accent)] bg-[var(--accent-wash)] text-[var(--accent)]'
-                    : 'border-[var(--hairline)] text-[var(--text-muted)] hover:border-[var(--hairline-strong)] hover:text-[var(--text)]'
-                }`}
-              >
-                {condition}
-              </button>
-            );
-          })}
-        </div>
-      </Section>
-
-      <Section title="Marketplace">
-        <div className="flex flex-col gap-0.5">
-          {LIVE_PLATFORM_IDS.map((id) => {
-            const meta = PLATFORMS[id];
-            const checked = filters.platforms?.includes(id) ?? false;
-            const count = counts?.[id];
-            return (
-              <label
-                key={id}
-                className="flex cursor-pointer items-center gap-2.5 rounded-[var(--r-sm)] px-1.5 py-1.5 text-sm transition hover:bg-[var(--bg-subtle)]"
-              >
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  onChange={() => togglePlatform(id)}
-                  className="h-4 w-4 shrink-0 accent-[var(--accent)]"
-                />
-                <span
-                  className="h-2 w-2 shrink-0 rounded-full"
-                  style={{ backgroundColor: meta.color }}
-                  aria-hidden="true"
-                />
-                <span className="flex-1 text-[var(--text)]">{meta.label}</span>
-                {count !== undefined && (
-                  <span className="tnum text-xs text-[var(--text-faint)]">{count}</span>
-                )}
-              </label>
-            );
-          })}
-        </div>
-      </Section>
-
-      {active > 0 && (
-        <button
-          type="button"
-          onClick={() => onFiltersChange({})}
-          className="btn btn-secondary w-full text-sm"
-        >
-          Clear all filters
-        </button>
-      )}
+      {children}
     </div>
+  );
+
+  const clearAll = active > 0 && (
+    <button
+      type="button"
+      onClick={() => onFiltersChange({})}
+      className="text-[13px] text-[var(--text-muted)] underline underline-offset-4 transition-colors hover:text-[var(--text)]"
+    >
+      Clear all
+    </button>
   );
 
   return (
@@ -314,21 +292,20 @@ export default function FilterPanel({ filters, onFiltersChange, counts }: Filter
         className="btn btn-secondary w-full md:hidden"
         aria-expanded={open}
       >
-        <SlidersHorizontal size={16} />
         Filters
-        {active > 0 && (
-          <span className="tnum ml-1 rounded-[var(--r-pill)] bg-[var(--accent)] px-1.5 text-xs text-[var(--accent-contrast)]">
-            {active}
-          </span>
-        )}
+        {active > 0 && <span className="tnum text-[var(--text-muted)]">{active}</span>}
       </button>
 
       {/* Desktop rail */}
-      <aside className="hidden w-60 shrink-0 md:block">
-        {/* The rail is sticky, so anything taller than the viewport could
-            never be scrolled into view. Cap it and let it scroll itself. */}
-        <div className="thin-scroll sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain pr-2 pb-4">
-          <h2 className="eyebrow mb-4">Refine</h2>
+      <aside className="hidden w-56 shrink-0 md:block">
+        {/* The rail is sticky and scrolls itself. The cap leaves room for the
+            header and page title, so its last option is on screen even before
+            the page has been scrolled. */}
+        <div className="thin-scroll sticky top-[72px] max-h-[calc(100dvh-12rem)] overflow-y-auto overscroll-contain pb-6 pr-3">
+          <div className="flex items-baseline justify-between pb-3">
+            <h2 className="text-sm font-medium">Filters</h2>
+            {clearAll}
+          </div>
           {body}
         </div>
       </aside>
@@ -337,7 +314,7 @@ export default function FilterPanel({ filters, onFiltersChange, counts }: Filter
       {open && (
         <div className="fixed inset-0 z-[60] md:hidden">
           <div
-            className="absolute inset-0 bg-black/50"
+            className="absolute inset-0 bg-black/60"
             onClick={() => setOpen(false)}
             aria-hidden="true"
           />
@@ -345,27 +322,32 @@ export default function FilterPanel({ filters, onFiltersChange, counts }: Filter
             role="dialog"
             aria-modal="true"
             aria-label="Filters"
-            className="thin-scroll absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-[var(--r-lg)] border-t border-[var(--hairline)] bg-[var(--bg)] p-5"
+            className="absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col rounded-t-[var(--r-lg)] bg-[var(--bg)]"
           >
-            <div className="mb-5 flex items-center justify-between">
-              <h2 className="font-display text-lg">Filters</h2>
+            <div className="flex items-center gap-4 py-2 pl-5 pr-3">
+              <h2 className="mr-auto text-base font-medium">Filters</h2>
+              {clearAll}
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="btn btn-ghost !p-2"
+                className="btn btn-ghost btn-icon !p-2"
                 aria-label="Close filters"
               >
                 <X size={18} />
               </button>
             </div>
-            {body}
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="btn btn-primary mt-6 w-full"
-            >
-              Show results
-            </button>
+            <div className="thin-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-4">
+              {body}
+            </div>
+            <div className="border-t border-[var(--hairline)] p-4">
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="btn btn-primary w-full"
+              >
+                Show results
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -373,43 +355,71 @@ export default function FilterPanel({ filters, onFiltersChange, counts }: Filter
   );
 }
 
-function Chip({
-  selected,
-  onClick,
-  title,
-  small = false,
+/** One checkbox line. The native input stays, so keyboard and screen readers just work. */
+function CheckRow({
+  checked,
+  onChange,
+  count,
   children,
 }: {
-  selected: boolean;
-  onClick: () => void;
-  title?: string;
-  small?: boolean;
+  checked: boolean;
+  onChange: () => void;
+  count?: number;
   children: React.ReactNode;
 }) {
   return (
-    <button
-      type="button"
-      aria-pressed={selected}
-      title={title}
-      onClick={onClick}
-      className={`rounded-[var(--r-sm)] border font-medium transition ${
-        small ? 'px-2 py-1 text-[11px]' : 'px-2.5 py-1.5 text-xs'
-      } ${
-        selected
-          ? 'border-[var(--accent)] bg-[var(--accent-wash)] text-[var(--accent)]'
-          : 'border-[var(--hairline)] text-[var(--text-muted)] hover:border-[var(--hairline-strong)] hover:text-[var(--text)]'
-      }`}
-    >
-      {children}
-    </button>
+    <label className="group/check flex min-h-11 cursor-pointer items-center gap-2.5 text-sm md:min-h-[30px]">
+      <span className="relative grid h-4 w-4 shrink-0 place-items-center">
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={onChange}
+          className="peer absolute inset-0 m-0 cursor-pointer appearance-none rounded-[3px] border border-[var(--hairline-strong)] transition-colors checked:border-[var(--accent)] checked:bg-[var(--accent)] group-hover/check:border-[var(--text-faint)]"
+        />
+        <Check
+          size={12}
+          strokeWidth={3}
+          aria-hidden="true"
+          className="pointer-events-none relative text-[var(--accent-contrast)] opacity-0 peer-checked:opacity-100"
+        />
+      </span>
+      <span
+        className={`min-w-0 flex-1 transition-colors group-hover/check:text-[var(--text)] ${
+          checked ? 'text-[var(--text)]' : 'text-[var(--text-muted)]'
+        }`}
+      >
+        {children}
+      </span>
+      {count !== undefined && (
+        <span className="tnum text-[13px] text-[var(--text-faint)]">{count}</span>
+      )}
+    </label>
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+/** A collapsible group. `details` brings its own keyboard behaviour. */
+export function Section({
+  title,
+  count = 0,
+  children,
+}: {
+  title: string;
+  /** How many options are picked, shown so a closed group isn't forgotten. */
+  count?: number;
+  children: React.ReactNode;
+}) {
   return (
-    <fieldset className="border-0">
-      <legend className="eyebrow mb-2.5">{title}</legend>
-      {children}
-    </fieldset>
+    <details open className="group/section border-t border-[var(--hairline)]">
+      <summary className="flex cursor-pointer list-none items-center gap-2 py-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
+        {title}
+        {count > 0 && <span className="tnum font-normal text-[var(--text-faint)]">{count}</span>}
+        <ChevronDown
+          size={15}
+          aria-hidden="true"
+          className="ml-auto text-[var(--text-faint)] transition-transform group-open/section:rotate-180"
+        />
+      </summary>
+      <div className="pb-4">{children}</div>
+    </details>
   );
 }

@@ -4,18 +4,22 @@ import { useRouter } from 'next/navigation';
 import { FormEvent, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import ImageSearch from './ImageSearch';
+import SearchHistory from './SearchHistory';
 
 interface SearchBarProps {
   /** Prefills the input, e.g. on the results page. */
   initialQuery?: string;
   size?: 'lg' | 'md';
   autoFocus?: boolean;
+  /** Drops down recent searches while the box has focus. */
+  showRecent?: boolean;
 }
 
 export default function SearchBar({
   initialQuery = '',
   size = 'lg',
   autoFocus = false,
+  showRecent = false,
 }: SearchBarProps) {
   const [query, setQuery] = useState(initialQuery);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -30,11 +34,15 @@ export default function SearchBar({
   const large = size === 'lg';
 
   return (
-    <form onSubmit={handleSubmit} role="search" className="w-full">
-      <div className="flex items-center gap-2 rounded-[var(--r-lg)] border border-[var(--hairline)] bg-[var(--surface)] p-1.5 shadow-[var(--shadow-sm)] transition focus-within:border-[var(--accent)] focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_18%,transparent)]">
+    <form onSubmit={handleSubmit} role="search" className="group/search relative w-full">
+      <div
+        className={`flex items-center gap-1 rounded-[var(--r-md)] border border-[var(--hairline-strong)] transition-colors focus-within:border-[var(--text)] ${
+          large ? 'p-1.5' : 'p-[3px]'
+        }`}
+      >
         <Search
-          size={large ? 20 : 18}
-          className="ml-2 shrink-0 text-[var(--text-faint)]"
+          size={large ? 19 : 16}
+          className="mx-2 shrink-0 text-[var(--text-faint)]"
           aria-hidden="true"
         />
 
@@ -45,10 +53,10 @@ export default function SearchBar({
           onChange={(e) => setQuery(e.target.value)}
           autoFocus={autoFocus}
           aria-label="Search secondhand listings"
-          placeholder="Try “Carhartt detroit jacket” or “Rick Owens size 48”"
+          placeholder={large ? 'Carhartt Detroit jacket' : 'Search'}
           /* The wrapper renders the focus ring, so suppress the input's own. */
-          className={`min-w-0 flex-1 bg-transparent text-[var(--text)] outline-none focus-visible:outline-none placeholder:text-[var(--text-faint)] [&::-webkit-search-cancel-button]:hidden ${
-            large ? 'py-2.5 text-base' : 'py-2.5 text-sm sm:py-1.5'
+          className={`min-w-0 flex-1 bg-transparent text-[var(--text)] !outline-none placeholder:text-[var(--text-faint)] [&::-webkit-search-cancel-button]:hidden ${
+            large ? 'py-2.5 text-base sm:text-lg' : 'py-1.5 text-base sm:text-sm'
           }`}
         />
 
@@ -68,10 +76,16 @@ export default function SearchBar({
 
         <ImageSearch />
 
-        <button type="submit" className={`btn btn-primary ${large ? '' : '!px-3 text-sm sm:!py-1.5'}`}>
+        <button type="submit" className={`btn btn-primary !rounded-[var(--r-sm)] ${large ? 'btn-lift !px-5 !py-2.5' : '!px-3 !py-1.5'}`}>
           Search
         </button>
       </div>
+
+      {showRecent && (
+        <div className="absolute inset-x-0 top-full z-10 mt-1.5 hidden rounded-[var(--r-md)] border border-[var(--hairline-strong)] bg-[var(--surface-raised)] shadow-[var(--shadow-md)] group-focus-within/search:block empty:!hidden">
+          <SearchHistory className="px-4 py-3" />
+        </div>
+      )}
     </form>
   );
 }

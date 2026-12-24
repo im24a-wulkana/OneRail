@@ -1,7 +1,8 @@
 'use client';
 
-import { useCallback, useSyncExternalStore } from 'react';
+import { useCallback, useSyncExternalStore, type MouseEvent } from 'react';
 import { Moon, Sun } from 'lucide-react';
+import { wipeTheme } from '@/lib/wipeTheme';
 
 type Theme = 'light' | 'dark';
 
@@ -29,31 +30,39 @@ function getSnapshot(): Theme {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
-// The server can't know the viewer's theme; light keeps markup stable until hydration.
-const getServerSnapshot = (): Theme => 'light';
+// The server can't know the viewer's choice; render the default (dark) until hydration.
+const getServerSnapshot = (): Theme => 'dark';
 
 export default function ThemeToggle() {
   const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
-  const toggle = useCallback(() => {
+  const toggle = useCallback((event: MouseEvent<HTMLButtonElement>) => {
     const next: Theme = theme === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', next);
+    wipeTheme(event.currentTarget, () => {
+      document.documentElement.setAttribute('data-theme', next);
+      listeners.forEach((notify) => notify());
+    });
     try {
       localStorage.setItem('theme', next);
     } catch {
       // Private mode / blocked storage — the toggle still works for this page view.
     }
-    listeners.forEach((notify) => notify());
   }, [theme]);
 
   return (
     <button
       type="button"
+      role="switch"
+      aria-checked={theme === 'dark'}
+      aria-label="Dark theme"
       onClick={toggle}
-      className="btn btn-ghost btn-icon !p-2"
-      aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+      className="btn btn-icon !p-2"
     >
-      {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+      <span className="switch">
+        <span className="switch-thumb">
+          {theme === 'dark' ? <Moon size={10} strokeWidth={2.5} /> : <Sun size={10} strokeWidth={2.5} />}
+        </span>
+      </span>
     </button>
   );
 }

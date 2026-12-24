@@ -2,7 +2,9 @@
 
 import Link from 'next/link';
 import { useSyncExternalStore } from 'react';
-import { Clock, X } from 'lucide-react';
+import { X } from 'lucide-react';
+import HoldButton from './HoldButton';
+import { collapseRow } from '@/lib/collapseRow';
 import {
   clearHistory,
   getHistorySnapshot,
@@ -17,7 +19,7 @@ interface SearchHistoryProps {
   className?: string;
 }
 
-export default function SearchHistory({ limit = 8, className = '' }: SearchHistoryProps) {
+export default function SearchHistory({ limit = 6, className = '' }: SearchHistoryProps) {
   // Read through the store so the list updates the moment a search is run,
   // including from another tab.
   const history = useSyncExternalStore(
@@ -28,42 +30,39 @@ export default function SearchHistory({ limit = 8, className = '' }: SearchHisto
 
   if (history.length === 0) return null;
 
-  const recent = history.slice(0, limit);
-
   return (
     <div className={className}>
-      <div className="mb-2 flex items-center justify-between gap-3">
-        <span className="eyebrow inline-flex items-center gap-1.5">
-          <Clock size={12} />
-          Recent searches
-        </span>
-        <button
-          type="button"
-          onClick={() => clearHistory()}
-          className="-m-2 p-2 text-xs text-[var(--text-faint)] transition hover:text-[var(--accent)]"
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="eyebrow">Recent searches</h2>
+        <HoldButton
+          onConfirm={clearHistory}
+          className="-mr-2 rounded-[var(--r-sm)] px-2 py-1.5 text-[13px] text-[var(--text-faint)] transition-colors hover:text-[var(--text)]"
         >
-          Clear
-        </button>
+          Hold to clear
+        </HoldButton>
       </div>
 
-      <ul className="flex flex-wrap gap-2">
-        {recent.map((record) => (
-          <li key={record.query} className="flex">
-            {/* The chip is a link; the dismiss button sits beside it rather
-                than inside, so it never nests inside an anchor. */}
+      <ul className="mt-1.5">
+        {history.slice(0, limit).map((record) => (
+          <li key={record.query} className="group/row flex items-center">
+            {/* The dismiss button sits beside the link rather than inside, so
+                it never nests inside an anchor. */}
             <Link
               href={`/search?q=${encodeURIComponent(record.query)}`}
-              className="flex items-center rounded-l-[var(--r-pill)] border border-r-0 border-[var(--hairline)] py-2 pl-3 pr-2 text-xs sm:py-1 text-[var(--text-muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              className="min-w-0 flex-1 truncate py-2 text-[15px] text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
             >
               {record.query}
             </Link>
             <button
               type="button"
-              onClick={() => removeSearch(record.query)}
+              onClick={async (e) => {
+                await collapseRow(e.currentTarget.closest('li'));
+                removeSearch(record.query);
+              }}
               aria-label={`Remove ${record.query} from recent searches`}
-              className="grid min-w-[34px] place-items-center rounded-r-[var(--r-pill)] border border-l-0 border-[var(--hairline)] px-1.5 text-[var(--text-faint)] transition hover:border-[var(--danger)] hover:text-[var(--danger)]"
+              className="-mr-2.5 grid h-10 w-10 place-items-center text-[var(--text-faint)] transition-colors hover:text-[var(--text)]"
             >
-              <X size={12} />
+              <X size={14} />
             </button>
           </li>
         ))}

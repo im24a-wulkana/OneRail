@@ -2,8 +2,10 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { BookmarkPlus, Check, Loader2 } from 'lucide-react';
+import { BookmarkPlus, Loader2 } from 'lucide-react';
 import type { Filters, Item } from '@/lib/types';
+import CheckDraw from './CheckDraw';
+import { toast } from '@/lib/toast';
 import { useSession } from './SessionProvider';
 
 interface SaveSearchButtonProps {
@@ -71,6 +73,7 @@ export default function SaveSearchButton({ query, filters, items }: SaveSearchBu
         return;
       }
       setState('saved');
+      toast('Search saved');
     } catch {
       setError('Could not reach the server.');
       setState('idle');
@@ -100,7 +103,7 @@ export default function SaveSearchButton({ query, filters, items }: SaveSearchBu
         {state === 'saving' ? (
           <Loader2 size={15} className="animate-spin" />
         ) : state === 'saved' ? (
-          <Check size={15} className="text-[var(--ok)]" />
+          <CheckDraw size={15} className="text-[var(--ok)]" />
         ) : (
           <BookmarkPlus size={15} />
         )}

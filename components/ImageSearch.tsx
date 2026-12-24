@@ -115,7 +115,7 @@ export default function ImageSearch() {
       {open && (
         <div className="fixed inset-0 z-[85] flex items-end justify-center sm:items-center sm:p-6">
           <div
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/60"
             onClick={reset}
             aria-hidden="true"
           />

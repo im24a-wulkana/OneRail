@@ -2,9 +2,12 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { AlertTriangle, Bookmark, RefreshCw, Trash2 } from 'lucide-react';
+import { AlertTriangle, Bookmark, GripVertical, RefreshCw, Trash2 } from 'lucide-react';
 import type { Filters } from '@/lib/types';
 import { countActiveFilters } from '@/components/FilterPanel';
+import { toast } from '@/lib/toast';
+import { useDragSort } from '@/lib/useDragSort';
+import { collapseRow } from '@/lib/collapseRow';
 
 type SavedSearch = {
   id: string;
@@ -25,6 +28,20 @@ function relativeTime(iso: string | null): string {
   return `${Math.floor(seconds / 86400)}d ago`;
 }
 
+/** The order is a per-browser preference, so it needs no database column. */
+const ORDER_KEY = 'onerail:search-order';
+
+function inSavedOrder(list: SavedSearch[]): SavedSearch[] {
+  try {
+    const order: unknown = JSON.parse(localStorage.getItem(ORDER_KEY) ?? '[]');
+    if (!Array.isArray(order)) return list;
+    // Searches saved since the last reorder aren't listed, and stay on top.
+    return [...list].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  } catch {
+    return list;
+  }
+}
+
 export default function SavedSearchesContent() {
   const [searches, setSearches] = useState<SavedSearch[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -37,7 +54,7 @@ export default function SavedSearchesContent() {
       const res = await fetch('/api/saved-searches', { signal });
       if (!res.ok) throw new Error(String(res.status));
       const data = await res.json();
-      setSearches(Array.isArray(data.data) ? data.data : []);
+      setSearches(Array.isArray(data.data) ? inSavedOrder(data.data) : []);
     } catch (err) {
       if ((err as Error).name === 'AbortError') return;
       setError('We couldn’t load your saved searches.');
@@ -81,9 +98,25 @@ export default function SavedSearchesContent() {
     }
   };
 
-  /** Clears the badge without a full re-check, since the user is about to look. */
-  const remove = async (id: string) => {
+  const move = (id: string, step: 1 | -1) => {
+    const from = searches.findIndex((s) => s.id === id);
+    const to = from + step;
+    if (from < 0 || to < 0 || to >= searches.length) return;
+    const next = [...searches];
+    [next[from], next[to]] = [next[to], next[from]];
+    setSearches(next);
+    try {
+      localStorage.setItem(ORDER_KEY, JSON.stringify(next.map((s) => s.id)));
+    } catch {
+      // Blocked storage: the new order lasts for this visit.
+    }
+  };
+  const dragHandle = useDragSort(move);
+
+  /** Folds the row away, then deletes it. A failed delete puts it back. */
+  const remove = async (id: string, row: HTMLElement | null) => {
     const previous = searches;
+    await collapseRow(row);
     setSearches((s) => s.filter((x) => x.id !== id));
     try {
       const res = await fetch('/api/saved-searches', {
@@ -92,6 +125,7 @@ export default function SavedSearchesContent() {
         body: JSON.stringify({ id }),
       });
       if (!res.ok) throw new Error(String(res.status));
+      toast('Search removed');
     } catch {
       setSearches(previous);
       setError('That search couldn’t be removed.');
@@ -129,7 +163,7 @@ export default function SavedSearchesContent() {
             type="button"
             onClick={checkAll}
             disabled={isChecking}
-            className="btn btn-secondary text-sm"
+            className="btn btn-secondary"
           >
             <RefreshCw size={15} className={isChecking ? 'animate-spin' : ''} />
             {isChecking ? 'Checking…' : 'Check for new listings'}
@@ -143,7 +177,7 @@ export default function SavedSearchesContent() {
       )}
 
       {searches.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-[var(--r-lg)] border border-dashed border-[var(--hairline)] px-6 py-20 text-center">
+        <div className="flex flex-col items-center justify-center gap-3 border-t border-[var(--hairline)] px-6 py-24 text-center">
           <Bookmark size={28} className="text-[var(--text-faint)]" strokeWidth={1.5} />
           <p className="font-display text-lg">No saved searches yet</p>
           <p className="max-w-sm text-sm text-[var(--text-muted)]">
@@ -155,37 +189,59 @@ export default function SavedSearchesContent() {
           </Link>
         </div>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="border-b border-[var(--hairline)]">
           {searches.map((s) => {
             const activeFilters = countActiveFilters(s.filters);
             const params = new URLSearchParams({ q: s.query });
             return (
-              <li key={s.id} className="card flex items-center gap-4 p-4">
-                <Link href={`/search?${params}`} className="min-w-0 flex-1">
-                  <span className="flex flex-wrap items-center gap-2">
-                    <span className="font-display text-base text-[var(--text)]">{s.name}</span>
-                    {s.newCount > 0 && (
-                      <span className="tnum rounded-[var(--r-pill)] bg-[var(--accent)] px-2 py-0.5 text-xs font-semibold text-[var(--accent-contrast)]">
-                        {s.newCount} new
+              <li key={s.id} className="border-t border-[var(--hairline)]">
+                {/* On touch the row scrolls sideways to uncover Delete. */}
+                <div className="swipe-row flex snap-x snap-mandatory overflow-x-auto">
+                  <div className="flex w-full shrink-0 snap-start items-center gap-2">
+                    <button
+                      type="button"
+                      {...dragHandle(s.id)}
+                      aria-label={`Move ${s.name}. Use the up and down arrow keys.`}
+                      className="grid h-11 w-8 shrink-0 cursor-grab touch-none place-items-center text-[var(--text-faint)] transition-colors hover:text-[var(--text)] active:cursor-grabbing"
+                    >
+                      <GripVertical size={16} />
+                    </button>
+                    <Link href={`/search?${params}`} className="min-w-0 flex-1 py-4">
+                      <span className="flex flex-wrap items-center gap-2">
+                        <span className="font-display text-base text-[var(--text)]">{s.name}</span>
+                        {s.newCount > 0 && (
+                          <span className="tnum rounded-[var(--r-pill)] bg-[var(--accent)] px-2 py-0.5 text-xs font-semibold text-[var(--accent-contrast)]">
+                            {s.newCount} new
+                          </span>
+                        )}
                       </span>
-                    )}
-                  </span>
-                  <span className="mt-1 block text-xs text-[var(--text-faint)]">
-                    <span className="tnum">{s.totalAtLastCheck}</span> listings
-                    {activeFilters > 0 && ` · ${activeFilters} filter${activeFilters === 1 ? '' : 's'}`}
-                    {' · checked '}
-                    {relativeTime(s.lastCheckedAt)}
-                  </span>
-                </Link>
+                      <span className="mt-1 block text-xs text-[var(--text-faint)]">
+                        <span className="tnum">{s.totalAtLastCheck}</span> listings
+                        {activeFilters > 0 && ` · ${activeFilters} filter${activeFilters === 1 ? '' : 's'}`}
+                        {' · checked '}
+                        {relativeTime(s.lastCheckedAt)}
+                      </span>
+                    </Link>
 
-                <button
-                  type="button"
-                  onClick={() => remove(s.id)}
-                  aria-label={`Remove saved search ${s.name}`}
-                  className="btn btn-ghost !p-2 text-[var(--text-faint)] hover:text-[var(--danger)]"
-                >
-                  <Trash2 size={16} />
-                </button>
+                    <button
+                      type="button"
+                      onClick={(e) => remove(s.id, e.currentTarget.closest('li'))}
+                      aria-label={`Remove saved search ${s.name}`}
+                      className="btn btn-ghost swipe-hide !p-2 text-[var(--text-faint)] hover:text-[var(--danger)]"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={(e) => remove(s.id, e.currentTarget.closest('li'))}
+                    aria-label={`Delete saved search ${s.name}`}
+                    className="swipe-action w-24 shrink-0 snap-end items-center justify-center gap-1.5 bg-[var(--danger)] text-sm font-medium text-[#111]"
+                  >
+                    <Trash2 size={15} />
+                    Delete
+                  </button>
+                </div>
               </li>
             );
           })}

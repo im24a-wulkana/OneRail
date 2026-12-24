@@ -10,6 +10,7 @@ import {
   getHistoryServerSnapshot,
   subscribeHistory,
 } from '@/lib/history';
+import HoldButton from '@/components/HoldButton';
 import ItemCard from '@/components/ItemCard';
 import ListingDetail from '@/components/ListingDetail';
 import { useFavorites } from '@/lib/useFavorites';
@@ -79,7 +80,7 @@ export default function ForYouContent() {
 
   if (history.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center gap-3 rounded-[var(--r-lg)] border border-dashed border-[var(--hairline)] px-6 py-20 text-center">
+      <div className="flex flex-col items-center justify-center gap-3 border-t border-[var(--hairline)] px-6 py-24 text-center">
         <Sparkles size={28} className="text-[var(--text-faint)]" strokeWidth={1.5} />
         <p className="font-display text-lg">Your feed builds itself</p>
         <p className="max-w-sm text-sm text-[var(--text-muted)]">
@@ -119,10 +120,10 @@ export default function ForYouContent() {
             <RefreshCw size={15} className={isLoading ? 'animate-spin' : ''} />
             Refresh
           </button>
-          <button type="button" onClick={onClear} className="btn btn-ghost text-sm">
+          <HoldButton onConfirm={onClear} className="btn btn-ghost">
             <Trash2 size={15} />
-            Clear history
-          </button>
+            Hold to clear history
+          </HoldButton>
         </div>
       </div>
 
@@ -139,7 +140,7 @@ export default function ForYouContent() {
       {isLoading ? (
         <FeedSkeleton />
       ) : items.length === 0 && !error ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-[var(--r-lg)] border border-dashed border-[var(--hairline)] px-6 py-20 text-center">
+        <div className="flex flex-col items-center justify-center gap-3 border-t border-[var(--hairline)] px-6 py-24 text-center">
           <Sparkles size={28} className="text-[var(--text-faint)]" strokeWidth={1.5} />
           <p className="font-display text-lg">Nothing to show yet</p>
           <p className="max-w-sm text-sm text-[var(--text-muted)]">
@@ -148,7 +149,7 @@ export default function ForYouContent() {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-4 sm:gap-y-9 md:grid-cols-3 xl:grid-cols-4">
           {items.map((item, i) => (
             <ItemCard
               key={item.id}
@@ -175,14 +176,14 @@ export default function ForYouContent() {
 function FeedSkeleton() {
   return (
     <div
-      className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4"
+      className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-4 sm:gap-y-9 md:grid-cols-3 xl:grid-cols-4"
       aria-busy="true"
       aria-label="Loading your feed"
     >
       {Array.from({ length: 8 }).map((_, i) => (
-        <div key={i} className="card overflow-hidden">
-          <div className="skeleton aspect-square !rounded-none" />
-          <div className="flex flex-col gap-2 p-3">
+        <div key={i}>
+          <div className="skeleton aspect-[4/5]" />
+          <div className="flex flex-col gap-2 pt-3">
             <div className="skeleton h-3 w-full" />
             <div className="skeleton h-3 w-2/3" />
             <div className="skeleton mt-1 h-4 w-16" />

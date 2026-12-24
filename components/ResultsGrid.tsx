@@ -22,7 +22,7 @@ interface ResultsGridProps {
   onOpen?: (item: Item) => void;
 }
 
-const GRID = 'grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4';
+const GRID = 'grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-4 sm:gap-y-9 md:grid-cols-3 xl:grid-cols-4';
 
 /**
  * How many cards exist at once.
@@ -84,9 +84,9 @@ export default function ResultsGrid({
     return (
       <div className={GRID} aria-busy="true" aria-label="Loading results">
         {Array.from({ length: 12 }).map((_, i) => (
-          <div key={i} className="card overflow-hidden">
-            <div className="skeleton aspect-square !rounded-none" />
-            <div className="flex flex-col gap-2 p-3">
+          <div key={i}>
+            <div className="skeleton aspect-[4/5]" />
+            <div className="flex flex-col gap-2 pt-3">
               <div className="skeleton h-3 w-full" />
               <div className="skeleton h-3 w-2/3" />
               <div className="skeleton mt-1 h-4 w-16" />
@@ -100,7 +100,7 @@ export default function ResultsGrid({
   if (visible.length === 0) {
     const filtered = items.length > 0;
     return (
-      <div className="flex flex-col items-center justify-center gap-3 rounded-[var(--r-lg)] border border-dashed border-[var(--hairline)] px-6 py-20 text-center">
+      <div className="flex flex-col items-center justify-center gap-3 border-t border-[var(--hairline)] px-6 py-24 text-center">
         <SearchX size={28} className="text-[var(--text-faint)]" strokeWidth={1.5} />
         <p className="font-display text-lg text-[var(--text)]">
           {filtered ? 'Nothing matches those filters' : 'No listings found'}

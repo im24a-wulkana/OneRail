@@ -22,7 +22,7 @@ export default async function FavoritesPage() {
             <FavoritesContent />
           </div>
         ) : (
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 rounded-[var(--r-lg)] border border-dashed border-[var(--hairline)] px-6 py-20 text-center">
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 border-t border-[var(--hairline)] px-6 py-24 text-center">
             <Heart size={28} className="text-[var(--text-faint)]" strokeWidth={1.5} />
             <p className="font-display text-lg">Sign in to save listings</p>
             <p className="max-w-sm text-sm text-[var(--text-muted)]">

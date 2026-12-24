@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Check, Link as LinkIcon } from 'lucide-react';
+import { Link as LinkIcon } from 'lucide-react';
+import CheckDraw from './CheckDraw';
+import { toast } from '@/lib/toast';
 import type { Item } from '@/lib/types';
 import { shareUrl } from '@/lib/share';
 
@@ -20,6 +22,7 @@ export default function ShareButton({ item }: { item: Item }) {
 
   const flash = (next: 'copied' | 'failed') => {
     setState(next);
+    toast(next === 'copied' ? 'Link copied' : 'Press Ctrl/⌘ + C to copy');
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setState('idle'), 2200);
   };
@@ -46,14 +49,6 @@ export default function ShareButton({ item }: { item: Item }) {
   };
 
   return (
-    <div className="relative">
-      {/* An icon alone gives no sign the copy worked, so the confirmation
-          floats below rather than widening the button. */}
-      {state !== 'idle' && (
-        <span className="pointer-events-none absolute right-0 top-full z-30 mt-1 whitespace-nowrap rounded-[var(--r-md)] border border-[var(--hairline)] bg-[var(--surface)] px-2 py-1 text-xs text-[var(--text-muted)] shadow-[var(--shadow-sm)]">
-          {state === 'copied' ? 'Link copied' : 'Press Ctrl/⌘ + C'}
-        </span>
-      )}
       <button
         type="button"
         onClick={copy}
@@ -68,16 +63,10 @@ export default function ShareButton({ item }: { item: Item }) {
         }
       >
         {state === 'copied' ? (
-          <Check size={17} className="text-[var(--ok)]" />
+          <CheckDraw size={17} className="text-[var(--ok)]" />
         ) : (
           <LinkIcon size={17} />
         )}
-        {/* The confirmation still needs to reach a screen reader now that the
-            label is gone. */}
-        <span className="sr-only" role="status">
-          {state === 'copied' ? 'Link copied' : state === 'failed' ? 'Copy failed' : ''}
-        </span>
       </button>
-    </div>
   );
 }

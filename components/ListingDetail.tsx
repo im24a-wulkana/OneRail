@@ -2,10 +2,11 @@
 
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Heart, ImageOff, Maximize2, X } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, ExternalLink, ImageOff, Maximize2, X } from 'lucide-react';
 import type { Item } from '@/lib/types';
 import { PLATFORMS, formatPrice, relativeTime } from '@/lib/platforms';
 import AuthenticityCheck from './AuthenticityCheck';
+import LiquidHeart from './LiquidHeart';
 import ShareButton from './ShareButton';
 import PriceComparison from './PriceComparison';
 
@@ -127,7 +128,7 @@ export default function ListingDetail({
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-6">
       <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/60"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -154,21 +155,42 @@ export default function ListingDetail({
             <div className="group/img relative aspect-square overflow-hidden rounded-[var(--r-md)] bg-[var(--bg-subtle)]">
               {current && !broken[index] ? (
                 <>
-                  <button
-                    type="button"
-                    onClick={() => setZoomed(true)}
-                    aria-label="View photo full size"
-                    className="absolute inset-0 z-10 cursor-zoom-in"
-                  >
-                    <Image
-                      src={current}
-                      alt={item.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 45vw"
-                      className="object-contain"
-                      onError={() => setBroken((b) => ({ ...b, [index]: true }))}
-                    />
-                  </button>
+                  {/* Neighbouring photos wait behind the current one, smaller
+                      and out of focus, and swap places as you move. */}
+                  {gallery.map((src, i) => {
+                    const offset = i - index;
+                    if (Math.abs(offset) > 2) return null;
+                    const front = offset === 0;
+                    const many = gallery.length > 1;
+                    return (
+                      <button
+                        key={src + i}
+                        type="button"
+                        tabIndex={front ? 0 : -1}
+                        aria-hidden={!front}
+                        aria-label="View photo full size"
+                        onClick={() => (front ? setZoomed(true) : setActive(i))}
+                        style={{
+                          transform: `translateX(${offset * 34}%) scale(${front ? 1 : 0.8})`,
+                          zIndex: 10 - Math.abs(offset),
+                          opacity: Math.abs(offset) > 1 ? 0 : 1,
+                          filter: front ? 'none' : 'blur(3px) brightness(0.6)',
+                        }}
+                        className={`absolute overflow-hidden rounded-[var(--r-sm)] bg-[var(--bg-subtle)] transition-[transform,opacity,filter] duration-400 ease-[cubic-bezier(0.25,0.9,0.3,1)] ${
+                          many ? 'inset-x-[11%] inset-y-0' : 'inset-0'
+                        } ${front ? 'cursor-zoom-in' : 'cursor-pointer'}`}
+                      >
+                        <Image
+                          src={src}
+                          alt={front ? item.title : ''}
+                          fill
+                          sizes="(max-width: 768px) 100vw, 45vw"
+                          className="object-contain"
+                          onError={() => setBroken((b) => ({ ...b, [i]: true }))}
+                        />
+                      </button>
+                    );
+                  })}
 
                   <span className="pointer-events-none absolute right-2 top-2 z-20 grid h-8 w-8 place-items-center rounded-full bg-[rgba(12,10,8,0.6)] text-white opacity-0 transition-opacity group-hover/img:opacity-100">
                     <Maximize2 size={15} />
@@ -228,16 +250,9 @@ export default function ListingDetail({
               {/* Room kept clear of the close button, which floats top-right
                   over the whole dialog. */}
               <div className="flex items-start justify-between gap-3 pr-10">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-muted)]">
-                  <span
-                    className="h-1.5 w-1.5 rounded-full"
-                    style={{ backgroundColor: platform.color }}
-                    aria-hidden="true"
-                  />
+                <span className="inline-flex items-center gap-2 text-[13px] text-[var(--text-muted)]">
                   {platform.label}
-                  {listed && (
-                    <span className="font-normal text-[var(--text-faint)]">· {listed}</span>
-                  )}
+                  {listed && <span className="text-[var(--text-faint)]">{listed}</span>}
                 </span>
 
                 <div className="-mt-1.5 flex shrink-0 items-center gap-1">
@@ -250,12 +265,7 @@ export default function ListingDetail({
                       title={isFavorite ? 'Saved' : 'Save'}
                       className="btn btn-ghost btn-icon !p-2"
                     >
-                      <Heart
-                        size={17}
-                        className={
-                          isFavorite ? 'fill-[var(--danger)] stroke-[var(--danger)]' : ''
-                        }
-                      />
+                      <LiquidHeart filled={isFavorite} />
                     </button>
                   )}
                   {/* Shares the gallery and description fetched above, not the
@@ -264,13 +274,13 @@ export default function ListingDetail({
                 </div>
               </div>
 
-              <h2 id="listing-title" className="mt-2 font-display text-xl leading-snug sm:text-2xl">
+              <h2 id="listing-title" className="mt-2 font-display text-xl leading-snug">
                 {item.title}
               </h2>
             </div>
 
             <div className="flex items-baseline gap-3">
-              <span className="tnum text-2xl font-semibold text-[var(--accent)]">
+              <span className="tnum text-2xl font-semibold">
                 {formatPrice(item.price, item.currency)}
               </span>
               {item.original_price && (
@@ -285,7 +295,7 @@ export default function ListingDetail({
               )}
             </div>
 
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-y border-[var(--hairline)] py-4 text-sm">
+            <dl className="border-b border-[var(--hairline)] text-sm">
               <Detail label="Size" value={item.size} />
               <Detail label="Condition" value={item.condition} capitalize />
               <Detail label="Brand" value={item.brand} />
@@ -307,9 +317,9 @@ export default function ListingDetail({
                  fixed 12rem scroll box, which clipped mid-sentence and left
                  dead space under short ones. `details` brings its own keyboard
                  and screen-reader behaviour, so no state is needed. */
-              <details className="group border-y border-[var(--hairline)] py-2.5">
+              <details className="group -mt-4 border-b border-[var(--hairline)] py-2">
                 <summary className="flex min-h-[34px] cursor-pointer list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden sm:min-h-0">
-                  <span className="eyebrow">Description</span>
+                  <span className="text-sm text-[var(--text-muted)]">Description</span>
                   <ChevronDown
                     size={16}
                     className="shrink-0 text-[var(--text-faint)] transition-transform group-open:rotate-180"
@@ -477,9 +487,11 @@ function Detail({
 }) {
   if (!value) return null;
   return (
-    <div>
-      <dt className="eyebrow">{label}</dt>
-      <dd className={`mt-0.5 text-[var(--text)] ${capitalize ? 'capitalize' : ''}`}>{value}</dd>
+    <div className="flex justify-between gap-6 border-t border-[var(--hairline)] py-2">
+      <dt className="shrink-0 text-[var(--text-muted)]">{label}</dt>
+      <dd className={`text-right [overflow-wrap:anywhere] ${capitalize ? 'capitalize' : ''}`}>
+        {value}
+      </dd>
     </div>
   );
 }

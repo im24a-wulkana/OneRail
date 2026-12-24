@@ -1,18 +1,12 @@
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
 import Navbar from '@/components/Navbar';
+import MarketplaceFan from '@/components/MarketplaceFan';
 import SearchBar from '@/components/SearchBar';
 import SearchHistory from '@/components/SearchHistory';
 import PopularSearches from '@/components/PopularSearches';
 import { getSessionUser } from '@/lib/auth';
 import { getPopularSearches } from '@/lib/popular';
-import {
-  PLATFORMS,
-  PLATFORM_IDS,
-  LIVE_PLATFORM_COUNT,
-  livePlatformSentence,
-  spellNumber,
-} from '@/lib/platforms';
+import { LIVE_PLATFORM_COUNT, livePlatformSentence, spellNumber } from '@/lib/platforms';
 
 export default async function Home() {
   // The sign-up pitch is only an invitation while there is no account to make.
@@ -25,133 +19,54 @@ export default async function Home() {
     <>
       <Navbar />
 
-      <main id="main">
-        {/* Hero */}
-        <section className="relative overflow-hidden border-b border-[var(--hairline)]">
-          {/* Warm ambient wash behind the headline */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-[0.55]"
-            style={{
-              background:
-                'radial-gradient(70% 55% at 50% 0%, var(--accent-wash) 0%, transparent 70%)',
-            }}
-          />
-
-          <div className="relative mx-auto max-w-3xl px-4 py-20 text-center sm:px-6 sm:py-28">
-            <p className="eyebrow mb-5">
-              {spellNumber(LIVE_PLATFORM_COUNT)} marketplaces · one search
+      <main id="main" className="mx-auto max-w-[1400px] px-4 sm:px-6">
+        <section className="pb-14 pt-14 sm:pb-20 sm:pt-28">
+          <h1 className="font-display max-w-[17ch] text-[40px] leading-[1.02] tracking-[-0.03em] sm:text-7xl">
+            Search every secondhand rail at once
+          </h1>
+          <div className="mt-8 max-w-3xl sm:mt-12">
+            <SearchBar autoFocus />
+          </div>
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
+            <MarketplaceFan />
+            <p className="max-w-2xl text-sm text-[var(--text-muted)]">
+              {livePlatformSentence()}, side by side in US dollars
             </p>
-
-            <h1 className="font-display text-4xl leading-[1.05] sm:text-6xl">
-              Every secondhand rail,
-              <br />
-              <span className="text-[var(--accent)]">searched at once.</span>
-            </h1>
-
-            <p className="mx-auto mt-5 max-w-xl text-base text-[var(--text-muted)] sm:text-lg">
-              Stop opening {spellNumber(LIVE_PLATFORM_COUNT)} tabs. OneRail queries{' '}
-              {livePlatformSentence()} together — then sorts the whole pile by price.
-            </p>
-
-            <div className="mx-auto mt-9 max-w-2xl">
-              <SearchBar autoFocus />
-            </div>
-
-            <PopularSearches initial={popular.terms} />
-
-            <SearchHistory className="mx-auto mt-8 max-w-xl text-left" />
           </div>
         </section>
 
-        {/* Marketplace strip */}
-        <section className="border-b border-[var(--hairline)] bg-[var(--bg-subtle)]">
-          <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-center gap-x-8 gap-y-3 px-4 py-6">
-            {PLATFORM_IDS.map((id) => {
-              const platform = PLATFORMS[id];
-              return (
-                <span
-                  key={id}
-                  title={platform.live ? undefined : platform.note}
-                  className={`inline-flex items-center gap-2 text-sm font-medium ${
-                    platform.live
-                      ? 'text-[var(--text-muted)]'
-                      : 'text-[var(--text-faint)] opacity-60'
-                  }`}
-                >
-                  <span
-                    className="h-2 w-2 rounded-full"
-                    style={{
-                      backgroundColor: platform.live ? platform.color : 'var(--text-faint)',
-                    }}
-                    aria-hidden="true"
-                  />
-                  {platform.label}
-                  {!platform.live && (
-                    <span className="text-[10px] uppercase tracking-wide">soon</span>
-                  )}
-                </span>
-              );
-            })}
-          </div>
-        </section>
+        <div className="grid gap-x-16 gap-y-12 pb-20 md:grid-cols-2">
+          <PopularSearches initial={popular.terms} />
 
-        {/* How it works — numbered because it is a genuine sequence */}
-        <section className="mx-auto max-w-[1400px] px-4 py-20 sm:px-6">
-          <h2 className="font-display text-2xl sm:text-3xl">How it works</h2>
-          <ol className="mt-8 grid gap-6 md:grid-cols-3">
-            {[
-              {
-                n: '01',
-                title: 'Search once',
-                body: 'One query fans out to every marketplace at once. Slow platforms time out instead of holding up the rest.',
-              },
-              {
-                n: '02',
-                title: 'Compare like for like',
-                body: 'Listings are normalised to one shape — price, size, condition, all in USD — so a Vinted hoodie sits next to a Mercari one.',
-              },
-              {
-                n: '03',
-                title: 'Buy at the source',
-                body: 'Every card links straight to the original listing. OneRail never sits between you and the seller.',
-              },
-            ].map((step) => (
-              <li key={step.n} className="card p-6">
-                <span className="tnum font-display text-3xl text-[var(--accent)]">{step.n}</span>
-                <h3 className="mt-3 text-base font-semibold">{step.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
-                  {step.body}
+          <div className="flex flex-col gap-12">
+            <SearchHistory />
+
+            <section>
+              <h2 className="eyebrow">How it works</h2>
+              <p className="mt-3 max-w-[52ch] text-[15px] text-[var(--text-muted)]">
+                One search goes to all {spellNumber(LIVE_PLATFORM_COUNT)} marketplaces, and every
+                price, size and condition comes back in the same format. When you find something, you
+                buy it on the original listing. OneRail never sits between you and the seller.
+              </p>
+              {/* Nothing to offer someone who is already signed in. */}
+              {!user && (
+                <p className="mt-4 max-w-[52ch] text-[15px] text-[var(--text-muted)]">
+                  <Link
+                    href="/register"
+                    className="text-[var(--text)] underline decoration-[var(--hairline-strong)] underline-offset-4 transition-colors hover:decoration-[var(--text)]"
+                  >
+                    Create a free account
+                  </Link>{' '}
+                  to save listings and searches.
                 </p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        {/* Account CTA — nothing to offer someone who is already signed in. */}
-        {!user && (
-          <section className="border-t border-[var(--hairline)] bg-[var(--bg-subtle)]">
-            <div className="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-5 px-4 py-14 sm:px-6 md:flex-row">
-              <div>
-                <h2 className="font-display text-2xl">Keep the good finds</h2>
-                <p className="mt-2 max-w-md text-sm text-[var(--text-muted)]">
-                  Save listings and searches to your account, and pick up the hunt where you left
-                  it.
-                </p>
-              </div>
-              <Link href="/register" className="btn btn-primary shrink-0">
-                Create a free account
-                <ArrowRight size={16} />
-              </Link>
-            </div>
-          </section>
-        )}
-
-        <footer className="border-t border-[var(--hairline)]">
-          <div className="mx-auto max-w-[1400px] px-4 py-8 text-center text-xs text-[var(--text-faint)] sm:px-6">
-            OneRail links to listings on third-party marketplaces. Prices and availability are
-            set by the sellers.
+              )}
+            </section>
           </div>
+        </div>
+
+        <footer className="border-t border-[var(--hairline)] py-6 text-[13px] text-[var(--text-faint)]">
+          OneRail links to listings on third-party marketplaces. Prices and availability are set by
+          the sellers.
         </footer>
       </main>
     </>

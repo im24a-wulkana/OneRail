@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, Heart, RefreshCw } from 'lucide-react';
 import type { Item } from '@/lib/types';
+import { toast } from '@/lib/toast';
 import ItemCard from '@/components/ItemCard';
 import ListingDetail from '@/components/ListingDetail';
 
@@ -48,6 +49,18 @@ export default function FavoritesContent() {
         body: JSON.stringify({ itemId: item.id }),
       });
       if (!res.ok) throw new Error(String(res.status));
+      toast('Removed from saved', {
+        label: 'Undo',
+        run: async () => {
+          const again = await fetch('/api/favorites', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ item }),
+          }).catch(() => null);
+          if (again?.ok) setItems((current) => [item, ...current]);
+          else setError('That listing couldn’t be put back. Try again.');
+        },
+      });
     } catch {
       // Put it back rather than leaving the UI lying about what's saved.
       setItems(previous);
@@ -58,6 +71,7 @@ export default function FavoritesContent() {
   const refreshPrices = async () => {
     setIsRefreshing(true);
     setRefreshNote(null);
+    setError(null);
     try {
       const res = await fetch('/api/favorites/refresh', { method: 'POST' });
       const data = await res.json();
@@ -86,14 +100,14 @@ export default function FavoritesContent() {
   if (isLoading) {
     return (
       <div
-        className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4"
+        className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-4 sm:gap-y-9 md:grid-cols-3 xl:grid-cols-4"
         aria-busy="true"
         aria-label="Loading saved listings"
       >
         {Array.from({ length: 8 }).map((_, i) => (
-          <div key={i} className="card overflow-hidden">
-            <div className="skeleton aspect-square !rounded-none" />
-            <div className="flex flex-col gap-2 p-3">
+          <div key={i}>
+            <div className="skeleton aspect-[4/5]" />
+            <div className="flex flex-col gap-2 pt-3">
               <div className="skeleton h-3 w-full" />
               <div className="skeleton h-3 w-2/3" />
               <div className="skeleton mt-1 h-4 w-16" />
@@ -122,7 +136,7 @@ export default function FavoritesContent() {
             type="button"
             onClick={refreshPrices}
             disabled={isRefreshing}
-            className="btn btn-secondary text-sm"
+            className="btn btn-secondary"
           >
             <RefreshCw size={15} className={isRefreshing ? 'animate-spin' : ''} />
             {isRefreshing ? 'Checking prices…' : 'Check for price drops'}
@@ -136,7 +150,7 @@ export default function FavoritesContent() {
       )}
 
       {items.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-[var(--r-lg)] border border-dashed border-[var(--hairline)] px-6 py-20 text-center">
+        <div className="flex flex-col items-center justify-center gap-3 border-t border-[var(--hairline)] px-6 py-24 text-center">
           <Heart size={28} className="text-[var(--text-faint)]" strokeWidth={1.5} />
           <p className="font-display text-lg">Nothing saved yet</p>
           <p className="max-w-sm text-sm text-[var(--text-muted)]">
@@ -147,7 +161,7 @@ export default function FavoritesContent() {
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-4 sm:gap-y-9 md:grid-cols-3 xl:grid-cols-4">
           {items.map((item, i) => (
             <ItemCard
               key={item.id}

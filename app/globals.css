@@ -2,83 +2,88 @@
 
 /* ==========================================================================
    Design tokens
-   Light ("paper") is the base palette; dark ("ink") overrides tokens only.
+   Light ("paper white") is the base palette; dark ("graphite") overrides tokens only.
+   Graphite is the default: the root is stamped data-theme="dark" unless the
+   viewer picked light.
    Every color is defined on bare :root first so the un-stamped
    (system-theme) document always resolves a complete set.
    ========================================================================== */
 
 :root {
+  color-scheme: light;
+
   /* Ground + surfaces */
-  --bg: #faf7f2;
-  --bg-subtle: #f2ede4;
+  --bg: #ffffff;
+  --bg-subtle: #f4f4f2;
   --surface: #ffffff;
-  --surface-raised: #fffdfa;
-  --hairline: #e3dbcd;
-  --hairline-strong: #d2c7b4;
+  --surface-raised: #ffffff;
+  --hairline: #e6e6e3;
+  --hairline-strong: #c9c9c5;
 
   /* Text */
-  --text: #1b1815;
-  --text-muted: #6b6154;
-  --text-faint: #938876;
+  --text: #141414;
+  --text-muted: #5c5c59;
+  --text-faint: #72726e;
 
-  /* Accent — marigold, from vintage price tags */
-  --accent: #b8730f;
-  --accent-hover: #975d08;
+  /* Accent — ink. Colour is left to the photographs. */
+  --accent: #141414;
+  --accent-hover: #333331;
   --accent-contrast: #ffffff;
-  --accent-wash: #fdf3e2;
+  --accent-wash: #ededea;
 
   /* Semantic */
   --ok: #2f7d4f;
-  --warn: #a86a10;
-  --danger: #b3392c;
+  --warn: #8f5a0c;
+  --danger: #c0392b;
   --danger-wash: #fdecea;
 
   /* Focus */
-  --focus: #b8730f;
+  --focus: #141414;
 
-  /* Elevation — soft, warm-tinted */
-  --shadow-sm: 0 1px 2px rgba(58, 45, 28, 0.06);
-  --shadow-md: 0 4px 16px -4px rgba(58, 45, 28, 0.12);
-  --shadow-lg: 0 12px 32px -8px rgba(58, 45, 28, 0.18);
+  /* Elevation — only for things that float: menus and dialogs */
+  --shadow-sm: none;
+  --shadow-md: 0 8px 24px -8px rgba(0, 0, 0, 0.16);
+  --shadow-lg: 0 16px 48px -12px rgba(0, 0, 0, 0.24);
 
-  /* Type */
-  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
-  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  /* Type — one family throughout */
+  --font-sans: var(--font-instrument), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-sans);
 
   /* Geometry */
-  --r-sm: 6px;
-  --r-md: 10px;
-  --r-lg: 16px;
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 10px;
   --r-pill: 999px;
 }
 
 /* System dark — guarded so an explicit light choice still wins */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #12100e;
-    --bg-subtle: #171412;
-    --surface: #1c1916;
-    --surface-raised: #232019;
-    --hairline: #2c2621;
-    --hairline-strong: #3d352d;
+    --bg: #101010;
+    --bg-subtle: #151515;
+    --surface: #1b1b1b;
+    --surface-raised: #222222;
+    --hairline: #2c2c2c;
+    --hairline-strong: #3f3f3f;
 
-    --text: #f4efe7;
-    --text-muted: #a89e90;
-    --text-faint: #7d7365;
+    --text: #ededeb;
+    --text-muted: #a6a6a2;
+    --text-faint: #868682;
 
-    --accent: #e8a33d;
-    --accent-hover: #f2b45a;
-    --accent-contrast: #1b1512;
-    --accent-wash: #2a2015;
+    --accent: #f2f2f0;
+    --accent-hover: #ffffff;
+    --accent-contrast: #111111;
+    --accent-wash: #2a2a2a;
+    color-scheme: dark;
 
     --ok: #63b981;
     --warn: #e0a542;
     --danger: #e8776a;
     --danger-wash: #2c1a17;
 
-    --focus: #e8a33d;
+    --focus: #f2f2f0;
 
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-sm: none;
     --shadow-md: 0 4px 16px -4px rgba(0, 0, 0, 0.5);
     --shadow-lg: 0 12px 32px -8px rgba(0, 0, 0, 0.6);
   }
@@ -86,30 +91,31 @@
 
 /* Explicit dark choice wins over a light OS */
 :root[data-theme="dark"] {
-  --bg: #12100e;
-  --bg-subtle: #171412;
-  --surface: #1c1916;
-  --surface-raised: #232019;
-  --hairline: #2c2621;
-  --hairline-strong: #3d352d;
+  --bg: #101010;
+  --bg-subtle: #151515;
+  --surface: #1b1b1b;
+  --surface-raised: #222222;
+  --hairline: #2c2c2c;
+  --hairline-strong: #3f3f3f;
 
-  --text: #f4efe7;
-  --text-muted: #a89e90;
-  --text-faint: #7d7365;
+  --text: #ededeb;
+  --text-muted: #a6a6a2;
+  --text-faint: #868682;
 
-  --accent: #e8a33d;
-  --accent-hover: #f2b45a;
-  --accent-contrast: #1b1512;
-  --accent-wash: #2a2015;
+  --accent: #f2f2f0;
+  --accent-hover: #ffffff;
+  --accent-contrast: #111111;
+  --accent-wash: #2a2a2a;
+  color-scheme: dark;
 
   --ok: #63b981;
   --warn: #e0a542;
   --danger: #e8776a;
   --danger-wash: #2c1a17;
 
-  --focus: #e8a33d;
+  --focus: #f2f2f0;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm: none;
   --shadow-md: 0 4px 16px -4px rgba(0, 0, 0, 0.5);
   --shadow-lg: 0 12px 32px -8px rgba(0, 0, 0, 0.6);
 }
@@ -170,7 +176,7 @@ body {
   /* Rides along with the `font-display` utility on headings, so it never
      competes with Tailwind's type utilities the way a bare h1,h2,h3 would. */
   .font-display {
-    font-weight: 600;
+    font-weight: 550;
     line-height: 1.12;
     text-wrap: balance;
     letter-spacing: -0.015em;
@@ -182,12 +188,10 @@ body {
     font-feature-settings: "tnum";
   }
 
-  /* Small uppercase utility labels */
+  /* Small section labels */
   .eyebrow {
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: 0.8125rem;
+    font-weight: 500;
     color: var(--text-faint);
   }
 }
@@ -253,7 +257,6 @@ body {
   .field:focus {
     outline: none;
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
   }
 
   .btn {
@@ -264,11 +267,12 @@ body {
     border-radius: var(--r-md);
     border: 1px solid transparent;
     font: inherit;
-    font-weight: 550;
-    padding: 0.625rem 1.125rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    padding: 0.5625rem 1rem;
     cursor: pointer;
     transition: background-color 0.15s ease, border-color 0.15s ease,
-      color 0.15s ease, transform 0.1s ease;
+      color 0.15s ease;
   }
 
   @media (pointer: coarse) {
@@ -283,14 +287,9 @@ body {
     }
   }
 
-  .btn:active {
-    transform: translateY(1px);
-  }
-
   .btn:disabled {
     opacity: 0.55;
     cursor: not-allowed;
-    transform: none;
   }
 
   .btn-primary {
@@ -302,14 +301,25 @@ body {
     background: var(--accent-hover);
   }
 
+  /* Comes forward slightly under a mouse pointer. */
+  .btn-lift {
+    transition: background-color 0.15s ease, scale 0.18s ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn-lift:hover:not(:disabled) {
+      scale: 1.04;
+    }
+  }
+
   .btn-secondary {
-    background: var(--surface);
-    border-color: var(--hairline);
+    background: transparent;
+    border-color: var(--hairline-strong);
     color: var(--text);
   }
 
   .btn-secondary:hover:not(:disabled) {
-    border-color: var(--hairline-strong);
+    border-color: var(--text-faint);
     background: var(--bg-subtle);
   }
 
@@ -415,5 +425,196 @@ body {
 
   .swipe-row::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/* The theme wipe draws its own reveal, so the default cross-fade is off. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* ==========================================================================
+   Micro-interactions
+   Everything here is a transition on state, so nothing plays on page load, and
+   the reduced-motion block above switches all of it off.
+   ========================================================================== */
+
+@layer components {
+  /* Switch — the thumb stretches while pressed, then slides and settles. */
+  .switch {
+    position: relative;
+    flex: none;
+    width: 34px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--hairline-strong);
+    transition: background-color 0.25s ease;
+  }
+  .switch-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--text);
+    transition: left 0.38s cubic-bezier(0.3, 1.5, 0.5, 1), width 0.28s ease;
+  }
+  [role="switch"]:active .switch-thumb {
+    width: 21px;
+  }
+  [role="switch"][aria-checked="true"] .switch {
+    background: var(--accent);
+  }
+  [role="switch"][aria-checked="true"] .switch-thumb {
+    left: 16px;
+  }
+  [role="switch"][aria-checked="true"]:active .switch-thumb {
+    left: 11px;
+  }
+
+  /* Hold to confirm */
+  .hold-fill {
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.2s ease-out;
+  }
+  [data-holding="true"] .hold-fill {
+    transform: scaleX(1);
+    transition: transform 0.9s linear;
+  }
+
+  /* Menus grow out of the control that opened them */
+  .menu {
+    visibility: hidden;
+    opacity: 0;
+    transform: scale(0.85);
+    transition: transform 0.14s ease-in, opacity 0.12s ease-in, visibility 0s 0.14s;
+  }
+  .menu[data-open="true"] {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition: transform 0.22s cubic-bezier(0.2, 1.2, 0.4, 1), opacity 0.12s ease-out;
+  }
+
+  /* The header magnifier opening into the full search box */
+  .search-expand {
+    animation: search-expand 0.32s cubic-bezier(0.22, 0.8, 0.3, 1);
+  }
+
+  /* Liquid heart */
+  .liquid {
+    transform: translate(0, 23px);
+    transition: transform 0.35s ease-in;
+  }
+  [data-filled="true"] .liquid {
+    transform: translate(-24px, -7px);
+    transition: transform 0.8s cubic-bezier(0.3, 0.6, 0.4, 1);
+  }
+
+  /* Checkmark draw: the ring closes, then the tick is drawn */
+  .draw {
+    stroke-dasharray: 1;
+    animation: draw 0.3s ease-out backwards;
+  }
+  .draw-late {
+    animation-delay: 0.22s;
+    animation-duration: 0.2s;
+  }
+
+  /* Odometer: each digit is a strip of 0-9 rolled to the right place */
+  .odometer-digit {
+    display: inline-block;
+    height: 1lh;
+    overflow: hidden;
+    vertical-align: bottom;
+  }
+  .odometer-strip {
+    display: block;
+    transform: translateY(calc(var(--digit) * -1lh));
+    transition: transform 0.6s cubic-bezier(0.25, 0.9, 0.3, 1);
+  }
+
+  /* Two-thumb price slider: only the thumbs take the pointer */
+  .range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    margin: 0;
+    appearance: none;
+    background: none;
+    pointer-events: none;
+  }
+  .range::-webkit-slider-thumb {
+    appearance: none;
+    pointer-events: auto;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--bg);
+    border-radius: 999px;
+    background: var(--accent);
+    cursor: grab;
+  }
+  .range::-moz-range-thumb {
+    pointer-events: auto;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--bg);
+    border-radius: 999px;
+    background: var(--accent);
+    cursor: grab;
+  }
+  .range-tip {
+    opacity: 0;
+    transform: translateX(-50%) rotate(var(--tilt, 0deg));
+    transform-origin: 50% 130%;
+    transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.15s ease;
+  }
+  .range:active + .range-tip,
+  .range:focus-visible + .range-tip {
+    opacity: 1;
+  }
+
+  /* Swipe actions are for fingers; a mouse gets the bin button instead */
+  .swipe-action {
+    display: none;
+  }
+  @media (pointer: coarse) {
+    .swipe-action {
+      display: flex;
+    }
+    .swipe-hide {
+      display: none;
+    }
+  }
+}
+
+@starting-style {
+  .odometer-strip {
+    transform: translateY(0);
+  }
+}
+
+@keyframes search-expand {
+  from {
+    clip-path: inset(0 calc(100% - 44px) 0 0 round 999px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 6px);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
   }
 }

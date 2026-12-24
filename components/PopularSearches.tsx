@@ -8,22 +8,23 @@ import Link from 'next/link';
  * rendered above the real leaders on every load before being swapped out.
  */
 export default function PopularSearches({ initial }: { initial: string[] }) {
-  const terms = initial;
-
-  if (terms.length === 0) return null;
+  if (initial.length === 0) return null;
 
   return (
-    <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-      <span className="text-xs text-[var(--text-faint)]">Popular:</span>
-      {terms.map((term) => (
-        <Link
-          key={term}
-          href={`/search?q=${encodeURIComponent(term)}`}
-          className="inline-flex items-center rounded-[var(--r-pill)] border border-[var(--hairline)] px-3 py-2 text-xs sm:py-1 text-[var(--text-muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
-        >
-          {term}
-        </Link>
-      ))}
-    </div>
+    <section>
+      <h2 className="eyebrow">Popular right now</h2>
+      <ul className="mt-3">
+        {initial.map((term) => (
+          <li key={term} className="border-t border-[var(--hairline)]">
+            <Link
+              href={`/search?q=${encodeURIComponent(term)}`}
+              className="block py-3 capitalize text-xl font-medium tracking-[-0.02em] text-[var(--text-muted)] transition-colors hover:text-[var(--text)] sm:text-2xl"
+            >
+              {term}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

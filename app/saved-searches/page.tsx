@@ -24,7 +24,7 @@ export default async function SavedSearchesPage() {
             <SavedSearchesContent />
           </div>
         ) : (
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 rounded-[var(--r-lg)] border border-dashed border-[var(--hairline)] px-6 py-20 text-center">
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 border-t border-[var(--hairline)] px-6 py-24 text-center">
             <Bookmark size={28} className="text-[var(--text-faint)]" strokeWidth={1.5} />
             <p className="font-display text-lg">Sign in to save searches</p>
             <p className="max-w-sm text-sm text-[var(--text-muted)]">
