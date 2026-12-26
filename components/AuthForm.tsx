@@ -1,23 +1,41 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from './SessionProvider';
 import { AlertTriangle } from 'lucide-react';
+import GoogleButton from './GoogleButton';
 
 interface AuthFormProps {
   mode: 'login' | 'register';
+  /** Shows "Continue with Google"; off until its keys are configured. */
+  google?: boolean;
+  googleFailed?: boolean;
+  /** Offers a sign-in link by email; off until the email service is configured. */
+  emailLink?: boolean;
+  /** Set when a Google account is waiting for this account's password. */
+  linkEmail?: string;
 }
 
-export default function AuthForm({ mode }: AuthFormProps) {
+export default function AuthForm({
+  mode,
+  google = false,
+  googleFailed = false,
+  emailLink = false,
+  linkEmail,
+}: AuthFormProps) {
   const isRegister = mode === 'register';
 
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(linkEmail ?? '');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    googleFailed ? 'Google sign-in didn’t work. Try again, or use your email and password.' : null,
+  );
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const router = useRouter();
   const { refresh } = useSession();
 
@@ -62,6 +80,43 @@ export default function AuthForm({ mode }: AuthFormProps) {
     }
   };
 
+  const sendLink = async () => {
+    // Only the email matters here, so the empty password must not block it.
+    const field = formRef.current?.elements.namedItem('email') as HTMLInputElement | null;
+    if (!field?.reportValidity()) return;
+    setError(null);
+    setIsSubmitting(true);
+    try {
+      const res = await fetch('/api/auth/email/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) setSentTo(email.trim());
+      else setError(data?.error ?? 'Something went wrong. Try again.');
+    } catch {
+      setError('Could not reach the server. Check your connection and try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  if (sentTo) {
+    return (
+      <div role="status" className="w-full max-w-sm text-center">
+        <h1 className="font-display text-3xl">Check your inbox</h1>
+        <p className="mt-2 break-words text-sm text-[var(--text-muted)]">
+          We sent a sign-in link to {sentTo}. It works once, for 15 minutes. If it isn’t there,
+          look in your spam folder.
+        </p>
+        <button type="button" onClick={() => setSentTo(null)} className="btn btn-secondary mt-6 w-full">
+          Back
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full max-w-sm">
       <div className="mb-8 text-center">
@@ -85,7 +140,28 @@ export default function AuthForm({ mode }: AuthFormProps) {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      {linkEmail ? (
+        <p
+          role="status"
+          className="mb-5 rounded-[var(--r-md)] border border-[var(--hairline-strong)] px-3.5 py-2.5 text-sm text-[var(--text-muted)]"
+        >
+          You already have an account for {linkEmail}. Enter its password once to connect Google
+          {emailLink ? ', or use an email link.' : '.'}
+        </p>
+      ) : (
+        google && (
+          <>
+            <GoogleButton />
+            <div className="my-5 flex items-center gap-3 text-xs text-[var(--text-faint)]">
+              <span className="h-px flex-1 bg-[var(--hairline)]" />
+              or
+              <span className="h-px flex-1 bg-[var(--hairline)]" />
+            </div>
+          </>
+        )
+      )}
+
+      <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-4">
         <Field
           id="email"
           label="Email"
@@ -128,6 +204,12 @@ export default function AuthForm({ mode }: AuthFormProps) {
         <button type="submit" className="btn btn-primary mt-1 w-full" disabled={isSubmitting}>
           {isSubmitting ? 'Working…' : isRegister ? 'Create account' : 'Sign in'}
         </button>
+
+        {emailLink && (
+          <button type="button" onClick={sendLink} className="btn btn-ghost w-full" disabled={isSubmitting}>
+            Email me a sign-in link instead
+          </button>
+        )}
       </form>
 
       <p className="mt-6 text-center text-sm text-[var(--text-muted)]">

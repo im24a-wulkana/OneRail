@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createSession, authenticateUser, isAuthConfigured } from '@/lib/auth';
+import { linkPendingGoogle } from '@/lib/google';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -28,6 +29,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: result.error }, { status: 401 });
     }
 
+    await linkPendingGoogle(result.user);
     await createSession(result.user);
     return NextResponse.json({ success: true, user: result.user });
   } catch (error) {

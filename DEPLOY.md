@@ -77,6 +77,8 @@ Expect `users`, `favorites`, `searches`, and the `popular_searches` view.
 | -------- | -------- | ------------ |
 | `DATABASE_URL` | yes, for accounts | Neon **pooled** connection string |
 | `AUTH_SECRET` | yes, for accounts | Signs session cookies. **32+ characters** |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optional | "Continue with Google". Hidden until both are set |
+| `BREVO_API_KEY`, `EMAIL_FROM` | optional | "Email me a sign-in link". Hidden until both are set |
 | `ANTHROPIC_API_KEY` | optional | Powers photo search and the counterfeit check. Without it both return "not configured" |
 | `AI_OWNER_EMAILS` | optional | Comma-separated emails exempt from AI daily quotas. Defaults to the project owner |
 | `EBAY_CLIENT_ID` | optional | eBay **App ID** from the developer portal |
@@ -96,6 +98,33 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 > A secret shorter than 32 characters is rejected at runtime — the app fails
 > closed rather than signing sessions weakly. Use a **different** secret in
 > production from the one in local development; changing it signs everyone out.
+
+### Google sign-in
+
+1. Run `npm run db:setup` once, to add the Google column to `users`.
+2. In the [Google Cloud console](https://console.cloud.google.com/auth/clients),
+   create a project, fill in the consent screen (audience **External**), then
+   create an OAuth client of type **Web application**.
+3. Under **Authorized redirect URIs** add both of these exactly:
+   - `http://localhost:3000/api/auth/google/callback`
+   - `https://<your-domain>/api/auth/google/callback`
+4. Put the client ID and secret in `.env.local` and in Vercel, then redeploy.
+5. **Publish** the app on the Audience page. Until then only the test users you
+   list there can sign in.
+
+### Email sign-in links
+
+1. Run `npm run db:setup` once, for the `login_links` table and new columns.
+2. Create a free account at [brevo.com](https://www.brevo.com) (300 emails a day)
+   and verify a sender address under **Senders**.
+3. Create an API key, then set `BREVO_API_KEY` and `EMAIL_FROM` (that sender
+   address) in `.env.local` and in Vercel, and redeploy.
+4. If Brevo rejects calls from Vercel as an unknown IP address, turn off IP
+   blocking for API keys in its security settings: Vercel's addresses change.
+
+Without a domain of your own, Brevo replaces the sender with one of its
+`brevosend.com` addresses, and more mail lands in spam. With a domain, authenticate
+it in Brevo and change `EMAIL_FROM`; the code stays the same.
 
 Without `DATABASE_URL` and `AUTH_SECRET` the app still runs: search works,
 account routes return `503`, and "Popular" falls back to a curated list.

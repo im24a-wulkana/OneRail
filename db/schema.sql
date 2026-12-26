@@ -17,6 +17,30 @@ create table if not exists users (
 -- address twice with different capitalisation.
 create unique index if not exists users_email_lower_idx on users (lower(email));
 
+-- Google sign-in. The id is Google's own stable one, since emails can change.
+-- Accounts made with Google have no password.
+alter table users add column if not exists google_id text;
+create unique index if not exists users_google_id_idx on users (google_id);
+alter table users alter column password_hash drop not null;
+
+-- Set once Google or an email link has proved who owns the address.
+alter table users add column if not exists email_verified_at timestamptz;
+-- Sessions issued before this are refused.
+alter table users add column if not exists sessions_valid_from timestamptz;
+
+-- ---------------------------------------------------------------------------
+-- Email sign-in links. Only hashes are stored; rows are cleared after a day.
+-- ---------------------------------------------------------------------------
+create table if not exists login_links (
+  token_hash text primary key,
+  email      text not null,
+  -- Keyed hash of the requester's address, for rate limiting.
+  ip_hash    text not null,
+  created_at timestamptz not null default now(),
+  used_at    timestamptz
+);
+create index if not exists login_links_created_idx on login_links (created_at desc);
+
 -- ---------------------------------------------------------------------------
 -- Saved listings
 -- ---------------------------------------------------------------------------

@@ -6,7 +6,7 @@ import { Search } from 'lucide-react';
 import SearchBar from './SearchBar';
 
 /** Pages with their own large search box, or where searching is beside the point. */
-const HIDDEN_ON = ['/', '/login', '/register'];
+const HIDDEN_ON = ['/', '/login', '/login/email', '/register'];
 
 /**
  * The search box in the site header. On results it is always open and shows the

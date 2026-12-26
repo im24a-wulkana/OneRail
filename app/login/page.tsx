@@ -1,14 +1,28 @@
 import Navbar from '@/components/Navbar';
 import AuthForm from '@/components/AuthForm';
+import { getPendingLink, isGoogleConfigured } from '@/lib/google';
+import { isEmailLoginConfigured } from '@/lib/emailLogin';
 
 export const metadata = { title: 'Sign in · OneRail' };
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ google?: string | string[] }>;
+}) {
+  const [{ google }, pending] = await Promise.all([searchParams, getPendingLink()]);
+
   return (
     <>
       <Navbar />
       <main id="main" className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-16">
-        <AuthForm mode="login" />
+        <AuthForm
+          mode="login"
+          google={isGoogleConfigured}
+          emailLink={isEmailLoginConfigured}
+          googleFailed={google === 'failed'}
+          linkEmail={pending?.email}
+        />
       </main>
     </>
   );
