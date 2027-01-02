@@ -60,7 +60,7 @@ export default function SharedListing() {
           href="/"
           className="mt-6 inline-flex items-center gap-1.5 text-sm text-[var(--text-muted)] transition hover:text-[var(--accent)]"
         >
-          <ArrowLeft size={15} />
+          <ArrowLeft size={16} />
           Back to home
         </Link>
       </main>
@@ -73,7 +73,7 @@ export default function SharedListing() {
         href="/"
         className="mb-4 inline-flex items-center gap-1.5 text-sm text-[var(--text-muted)] transition hover:text-[var(--accent)]"
       >
-        <ArrowLeft size={15} />
+        <ArrowLeft size={16} />
         Back to OneRail
       </Link>
 

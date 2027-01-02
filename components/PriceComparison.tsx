@@ -137,7 +137,7 @@ export default function PriceComparison({ item }: { item: Item }) {
         disabled={isLoading}
         className="btn btn-secondary w-full text-sm"
       >
-        {isLoading ? <Loader2 size={15} className="animate-spin" /> : <Scale size={15} />}
+        {isLoading ? <Loader2 size={16} className="animate-spin" /> : <Scale size={16} />}
         {isLoading ? 'Checking sold prices…' : 'Compare with sold prices'}
       </button>
 
@@ -160,7 +160,7 @@ export default function PriceComparison({ item }: { item: Item }) {
               aria-label="Close"
               className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full text-[var(--text-muted)] transition hover:bg-[var(--bg-subtle)]"
             >
-              <X size={17} />
+              <X size={16} />
             </button>
 
             <h2 id="price-title" className="font-display text-xl">
@@ -230,7 +230,7 @@ export default function PriceComparison({ item }: { item: Item }) {
                     <span className="tnum text-[var(--text-muted)]">
                       {formatPrice(result.p25, 'USD')}
                     </span>
-                    <span className="tnum font-semibold text-[var(--accent)]">
+                    <span className="tnum font-medium text-[var(--accent)]">
                       {formatPrice(result.median, 'USD')}
                     </span>
                     <span className="tnum text-[var(--text-muted)]">

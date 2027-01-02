@@ -138,7 +138,7 @@ export default function FavoritesContent() {
             disabled={isRefreshing}
             className="btn btn-secondary"
           >
-            <RefreshCw size={15} className={isRefreshing ? 'animate-spin' : ''} />
+            <RefreshCw size={16} className={isRefreshing ? 'animate-spin' : ''} />
             {isRefreshing ? 'Checking prices…' : 'Check for price drops'}
           </button>
           {refreshNote && (

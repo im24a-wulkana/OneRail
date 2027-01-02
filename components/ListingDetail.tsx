@@ -193,7 +193,7 @@ export default function ListingDetail({
                   })}
 
                   <span className="pointer-events-none absolute right-2 top-2 z-20 grid h-8 w-8 place-items-center rounded-full bg-[rgba(12,10,8,0.6)] text-white opacity-0 transition-opacity group-hover/img:opacity-100">
-                    <Maximize2 size={15} />
+                    <Maximize2 size={16} />
                   </span>
 
                   {gallery.length > 1 && (
@@ -208,7 +208,7 @@ export default function ListingDetail({
                         disabled={index === gallery.length - 1}
                         onClick={() => setActive((i) => Math.min(gallery.length - 1, i + 1))}
                       />
-                      <span className="tnum pointer-events-none absolute bottom-2 left-1/2 z-20 -translate-x-1/2 rounded-[var(--r-pill)] bg-[rgba(12,10,8,0.7)] px-2 py-0.5 text-[11px] text-white">
+                      <span className="tnum pointer-events-none absolute bottom-2 left-1/2 z-20 -translate-x-1/2 rounded-[var(--r-pill)] bg-[rgba(12,10,8,0.7)] px-2 py-0.5 text-xs text-white">
                         {index + 1} / {gallery.length}
                       </span>
                     </>
@@ -280,7 +280,7 @@ export default function ListingDetail({
             </div>
 
             <div className="flex items-baseline gap-3">
-              <span className="tnum text-2xl font-semibold">
+              <span className="tnum text-2xl font-medium">
                 {formatPrice(item.price, item.currency)}
               </span>
               {item.original_price && (
@@ -343,7 +343,7 @@ export default function ListingDetail({
               className="btn btn-primary w-full whitespace-nowrap"
             >
               {item.proxy ? `Buy via ${item.proxy.service}` : `View on ${platform.label}`}
-              <ExternalLink size={15} />
+              <ExternalLink size={16} />
             </a>
 
             {/* The two analysis tools belong together, and sit closer to each
@@ -471,7 +471,7 @@ function GalleryArrow({
         side === 'left' ? 'left-2' : 'right-2'
       }`}
     >
-      {side === 'left' ? <ChevronLeft size={17} /> : <ChevronRight size={17} />}
+      {side === 'left' ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
     </button>
   );
 }

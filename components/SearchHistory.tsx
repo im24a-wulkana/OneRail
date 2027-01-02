@@ -49,7 +49,7 @@ export default function SearchHistory({ limit = 6, className = '' }: SearchHisto
                 it never nests inside an anchor. */}
             <Link
               href={`/search?q=${encodeURIComponent(record.query)}`}
-              className="min-w-0 flex-1 truncate py-2 text-[15px] text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
+              className="min-w-0 flex-1 truncate py-2 text-base text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
             >
               {record.query}
             </Link>
@@ -62,7 +62,7 @@ export default function SearchHistory({ limit = 6, className = '' }: SearchHisto
               aria-label={`Remove ${record.query} from recent searches`}
               className="-mr-2.5 grid h-10 w-10 place-items-center text-[var(--text-faint)] transition-colors hover:text-[var(--text)]"
             >
-              <X size={14} />
+              <X size={16} />
             </button>
           </li>
         ))}

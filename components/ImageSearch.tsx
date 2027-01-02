@@ -131,7 +131,7 @@ export default function ImageSearch() {
               aria-label="Close"
               className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full text-[var(--text-muted)] transition hover:bg-[var(--bg-subtle)]"
             >
-              <X size={17} />
+              <X size={16} />
             </button>
 
             <h2 id="img-title" className="font-display text-xl">
@@ -149,7 +149,7 @@ export default function ImageSearch() {
 
             {isLoading && (
               <p className="mt-4 flex items-center gap-2 text-sm text-[var(--text-muted)]">
-                <Loader2 size={15} className="animate-spin" />
+                <Loader2 size={16} className="animate-spin" />
                 Identifying the item…
               </p>
             )}

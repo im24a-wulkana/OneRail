@@ -63,9 +63,9 @@ export default function ShareButton({ item }: { item: Item }) {
         }
       >
         {state === 'copied' ? (
-          <CheckDraw size={17} className="text-[var(--ok)]" />
+          <CheckDraw size={16} className="text-[var(--ok)]" />
         ) : (
-          <LinkIcon size={17} />
+          <LinkIcon size={16} />
         )}
       </button>
   );

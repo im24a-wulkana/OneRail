@@ -42,7 +42,7 @@ export default function ItemCard({
       {/* The shimmer stays until the photo itself is ready, then the photo fades
           in over it. Otherwise slow thumbnails leave a blank square. */}
       <div
-        className={`relative aspect-[4/5] overflow-hidden rounded-[var(--r-sm)] bg-[var(--bg-subtle)] ${
+        className={`relative aspect-[4/5] overflow-hidden rounded-[var(--r-md)] bg-[var(--bg-subtle)] ${
           hasImage && !imageLoaded ? 'skeleton' : ''
         }`}
       >
@@ -71,10 +71,10 @@ export default function ItemCard({
         )}
       </div>
 
-      <div className="flex items-start gap-1 pt-2.5">
+      <div className="flex items-start gap-1 pt-3">
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-baseline gap-x-2">
-            <span className="tnum text-[15px] font-semibold">
+            <span className="tnum text-base font-medium">
               {formatPrice(item.price, item.currency)}
             </span>
             {dropped && (
@@ -133,7 +133,7 @@ export default function ItemCard({
             onClick={() => onFavoriteToggle(item)}
             aria-pressed={isFavorite}
             aria-label={isFavorite ? `Remove ${item.title} from saved` : `Save ${item.title}`}
-            className="relative z-20 -mr-2.5 -mt-2.5 grid h-11 w-11 shrink-0 place-items-center text-[var(--text-faint)] transition-colors hover:text-[var(--text)]"
+            className="relative z-20 -mr-2.5 -mt-3 grid h-11 w-11 shrink-0 place-items-center text-[var(--text-faint)] transition-colors hover:text-[var(--text)]"
           >
             <LiquidHeart filled={isFavorite} />
           </button>

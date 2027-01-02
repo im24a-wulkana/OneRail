@@ -27,14 +27,14 @@ export default function HeaderSearch() {
         aria-label="Open search"
         className="btn btn-icon order-1 !rounded-full bg-[var(--bg-subtle)] !p-2.5 text-[var(--text-muted)] hover:text-[var(--text)] md:order-none"
       >
-        <Search size={17} />
+        <Search size={16} />
       </button>
     );
   }
 
   return (
     <div
-      className={`order-last w-full md:order-none md:max-w-xl md:flex-1 ${query ? '' : 'search-expand'}`}
+      className={`order-last w-full md:order-none md:min-w-0 md:max-w-xl md:flex-1 ${query ? '' : 'search-expand'}`}
       onBlur={(e) => {
         // Folds away again when left empty.
         const typed = e.currentTarget.querySelector('input')?.value;

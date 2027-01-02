@@ -165,7 +165,7 @@ export default function SavedSearchesContent() {
             disabled={isChecking}
             className="btn btn-secondary"
           >
-            <RefreshCw size={15} className={isChecking ? 'animate-spin' : ''} />
+            <RefreshCw size={16} className={isChecking ? 'animate-spin' : ''} />
             {isChecking ? 'Checking…' : 'Check for new listings'}
           </button>
           {note && (
@@ -210,7 +210,7 @@ export default function SavedSearchesContent() {
                       <span className="flex flex-wrap items-center gap-2">
                         <span className="font-display text-base text-[var(--text)]">{s.name}</span>
                         {s.newCount > 0 && (
-                          <span className="tnum rounded-[var(--r-pill)] bg-[var(--accent)] px-2 py-0.5 text-xs font-semibold text-[var(--accent-contrast)]">
+                          <span className="tnum rounded-[var(--r-pill)] bg-[var(--accent)] px-2 py-0.5 text-xs font-medium text-[var(--accent-contrast)]">
                             {s.newCount} new
                           </span>
                         )}
@@ -238,7 +238,7 @@ export default function SavedSearchesContent() {
                     aria-label={`Delete saved search ${s.name}`}
                     className="swipe-action w-24 shrink-0 snap-end items-center justify-center gap-1.5 bg-[var(--danger)] text-sm font-medium text-[#111]"
                   >
-                    <Trash2 size={15} />
+                    <Trash2 size={16} />
                     Delete
                   </button>
                 </div>

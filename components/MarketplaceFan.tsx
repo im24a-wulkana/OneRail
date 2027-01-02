@@ -11,7 +11,7 @@ export default function MarketplaceFan() {
         return (
           <li
             key={id}
-            className="-ml-1 transition-[margin] duration-300 ease-[cubic-bezier(0.3,1.4,0.5,1)] group-focus-within/fan:ml-1 group-hover/fan:ml-1"
+            className="-ml-1 transition-[margin] duration-300 ease-[var(--ease)] group-focus-within/fan:ml-1 group-hover/fan:ml-1"
             style={{ zIndex: LIVE_PLATFORM_IDS.length - i, transitionDelay: `${i * 18}ms` }}
           >
             <a
@@ -20,7 +20,7 @@ export default function MarketplaceFan() {
               rel="noopener noreferrer"
               aria-label={label}
               title={label}
-              className="relative grid h-10 w-10 place-items-center rounded-[11px] border-2 border-[var(--bg)] bg-[var(--bg)] transition-transform duration-200 hover:-translate-y-1 hover:scale-110"
+              className="relative grid h-10 w-10 place-items-center rounded-[10px] border-2 border-[var(--bg)] bg-[var(--bg)] transition-transform duration-200 hover:-translate-y-0.5"
             >
               <Image
                 src={`/marketplaces/${id}.png`}
@@ -28,12 +28,12 @@ export default function MarketplaceFan() {
                 width={36}
                 height={36}
                 unoptimized
-                className="rounded-[9px]"
+                className="rounded-[8px]"
               />
               {/* Keeps black and white icons visible on a matching page. */}
               <span
                 aria-hidden="true"
-                className="absolute inset-0 rounded-[9px] ring-1 ring-inset ring-[color-mix(in_srgb,var(--text)_22%,transparent)]"
+                className="absolute inset-0 rounded-[8px] ring-1 ring-inset ring-[color-mix(in_srgb,var(--text)_22%,transparent)]"
               />
             </a>
           </li>

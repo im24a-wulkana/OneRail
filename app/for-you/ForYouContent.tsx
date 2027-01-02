@@ -117,11 +117,11 @@ export default function ForYouContent() {
             disabled={isLoading}
             className="btn btn-secondary text-sm"
           >
-            <RefreshCw size={15} className={isLoading ? 'animate-spin' : ''} />
+            <RefreshCw size={16} className={isLoading ? 'animate-spin' : ''} />
             Refresh
           </button>
           <HoldButton onConfirm={onClear} className="btn btn-ghost">
-            <Trash2 size={15} />
+            <Trash2 size={16} />
             Hold to clear history
           </HoldButton>
         </div>

@@ -175,7 +175,7 @@ export default function FilterPanel({
                   active
                     ? 'text-[var(--text)]'
                     : 'text-[var(--text-faint)] hover:text-[var(--text)]'
-                } ${picked ? 'font-semibold' : ''}`}
+                } ${picked ? 'font-medium' : ''}`}
               >
                 {group.label.replace(' (US)', '')}
               </button>
@@ -198,10 +198,10 @@ export default function FilterPanel({
                 type="button"
                 aria-pressed={selected}
                 onClick={() => toggleSize(option.value)}
-                className={`tnum rounded-[var(--r-sm)] py-2 text-[13px] transition-colors ${
+                className={`tnum rounded-[var(--r-sm)] py-2 text-[13px] ring-1 ring-inset ring-[var(--hairline)] transition-colors ${
                   selected
                     ? 'bg-[var(--accent)] font-medium text-[var(--accent-contrast)]'
-                    : 'bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:bg-[var(--accent-wash)] hover:text-[var(--text)]'
+                    : 'text-[var(--text-muted)] hover:bg-[var(--accent-wash)] hover:text-[var(--text)]'
                 }`}
               >
                 {option.label}
@@ -414,7 +414,7 @@ export function Section({
         {title}
         {count > 0 && <span className="tnum font-normal text-[var(--text-faint)]">{count}</span>}
         <ChevronDown
-          size={15}
+          size={16}
           aria-hidden="true"
           className="ml-auto text-[var(--text-faint)] transition-transform group-open/section:rotate-180"
         />

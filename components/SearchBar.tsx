@@ -36,12 +36,12 @@ export default function SearchBar({
   return (
     <form onSubmit={handleSubmit} role="search" className="group/search relative w-full">
       <div
-        className={`flex items-center gap-1 rounded-[var(--r-md)] border border-[var(--hairline-strong)] transition-colors focus-within:border-[var(--text)] ${
-          large ? 'p-1.5' : 'p-[3px]'
+        className={`flex items-center gap-1 border border-[var(--hairline-strong)] bg-[var(--surface)] transition-colors focus-within:border-[var(--text)] ${
+          large ? 'rounded-[var(--r-lg)] p-2' : 'rounded-[var(--r-md)] p-1'
         }`}
       >
         <Search
-          size={large ? 19 : 16}
+          size={large ? 18 : 16}
           className="mx-2 shrink-0 text-[var(--text-faint)]"
           aria-hidden="true"
         />

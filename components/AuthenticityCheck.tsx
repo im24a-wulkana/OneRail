@@ -91,7 +91,7 @@ export default function AuthenticityCheck({
   if (!user) {
     return (
       <Link href="/login" className="btn btn-secondary w-full text-sm">
-        <ShieldQuestion size={15} />
+        <ShieldQuestion size={16} />
         Sign in to check for counterfeit signs
       </Link>
     );
@@ -107,9 +107,9 @@ export default function AuthenticityCheck({
         title={imagesLoading ? 'Waiting for the full photo set…' : undefined}
       >
         {isLoading || imagesLoading ? (
-          <Loader2 size={15} className="animate-spin" />
+          <Loader2 size={16} className="animate-spin" />
         ) : (
-          <ShieldQuestion size={15} />
+          <ShieldQuestion size={16} />
         )}
         {isLoading
           ? 'Checking photos…'
@@ -137,7 +137,7 @@ export default function AuthenticityCheck({
               aria-label="Close"
               className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full text-[var(--text-muted)] transition hover:bg-[var(--bg-subtle)]"
             >
-              <X size={17} />
+              <X size={16} />
             </button>
 
             <h2 id="auth-title" className="font-display text-xl">
@@ -191,7 +191,7 @@ export default function AuthenticityCheck({
                           key={i}
                           className={`rounded-[var(--r-md)] border-l-2 bg-[var(--surface)] px-3 py-2 ${SEVERITY_STYLE[c.severity]}`}
                         >
-                          <span className="text-xs font-semibold uppercase tracking-wide">
+                          <span className="inline-block text-[13px] font-medium first-letter:uppercase">
                             {c.area} · {c.severity}
                           </span>
                           <p className="mt-1 text-sm text-[var(--text)]">{c.observation}</p>
@@ -207,7 +207,7 @@ export default function AuthenticityCheck({
                     <ul className="flex flex-col gap-1.5">
                       {result.positives.map((p, i) => (
                         <li key={i} className="flex items-start gap-2 text-sm">
-                          <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[var(--ok)]" />
+                          <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[var(--ok)]" />
                           <span className="text-[var(--text-muted)]">
                             <strong className="text-[var(--text)]">{p.area}:</strong>{' '}
                             {p.observation}
@@ -240,7 +240,7 @@ export default function AuthenticityCheck({
                     }}
                     className="btn btn-ghost w-full text-sm"
                   >
-                    <Globe size={15} />
+                    <Globe size={16} />
                     Research this brand too (slower, ~2 min)
                   </button>
                 )}

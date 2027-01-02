@@ -58,7 +58,7 @@ export default function ThemeToggle() {
       onClick={toggle}
       className="btn btn-icon !p-2"
     >
-      <span className="switch">
+      <span className="switch switch-quiet">
         <span className="switch-thumb">
           {theme === 'dark' ? <Moon size={10} strokeWidth={2.5} /> : <Sun size={10} strokeWidth={2.5} />}
         </span>

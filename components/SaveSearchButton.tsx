@@ -85,7 +85,7 @@ export default function SaveSearchButton({ query, filters, items }: SaveSearchBu
   if (!user) {
     return (
       <Link href="/login" className="btn btn-ghost shrink-0 whitespace-nowrap text-sm" title="Sign in to save this search">
-        <BookmarkPlus size={15} />
+        <BookmarkPlus size={16} />
         Save search
       </Link>
     );
@@ -101,11 +101,11 @@ export default function SaveSearchButton({ query, filters, items }: SaveSearchBu
         title={state === 'saved' ? 'Already in your saved searches' : 'Save this search'}
       >
         {state === 'saving' ? (
-          <Loader2 size={15} className="animate-spin" />
+          <Loader2 size={16} className="animate-spin" />
         ) : state === 'saved' ? (
-          <CheckDraw size={15} className="text-[var(--ok)]" />
+          <CheckDraw size={16} className="text-[var(--ok)]" />
         ) : (
-          <BookmarkPlus size={15} />
+          <BookmarkPlus size={16} />
         )}
         {state === 'saved' ? 'Saved' : 'Save search'}
       </button>

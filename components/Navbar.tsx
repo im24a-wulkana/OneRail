@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import HeaderSearch from './HeaderSearch';
+import RingMark from './RingMark';
 import ThemeToggle from './ThemeToggle';
 import { useSession } from './SessionProvider';
 
@@ -15,7 +16,7 @@ const LINKS = [
 ];
 
 const linkClass =
-  'rounded-[var(--r-sm)] py-3 text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--text)] aria-[current=page]:font-medium aria-[current=page]:text-[var(--text)] md:px-2.5 md:py-1.5';
+  'whitespace-nowrap rounded-[var(--r-sm)] py-3 text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--text)] aria-[current=page]:font-medium aria-[current=page]:text-[var(--text)] md:px-1.5 md:py-1.5 lg:px-2.5';
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -59,8 +60,9 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-[var(--hairline)] bg-[var(--bg)]">
-      <nav className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-2 gap-y-2 md:gap-x-8 px-4 py-2.5 sm:px-6 md:flex-nowrap">
-        <Link href="/" className="text-[17px] font-semibold tracking-[-0.03em] text-[var(--text)]">
+      <nav className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-2 gap-y-2 md:gap-x-3 lg:gap-x-8 px-4 py-2.5 sm:px-6 md:flex-nowrap">
+        <Link href="/" className="flex items-center gap-2 text-lg font-medium tracking-[-0.01em] text-[var(--text)]">
+          <RingMark className="h-[22px] w-[31px]" />
           OneRail
         </Link>
 

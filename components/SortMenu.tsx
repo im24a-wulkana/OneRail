@@ -79,7 +79,7 @@ export default function SortMenu<T extends string>({
         <span className="sr-only">Sort by </span>
         {options.find((o) => o.value === value)?.label}
         <ChevronDown
-          size={15}
+          size={16}
           aria-hidden="true"
           className={`transition-transform ${open ? 'rotate-180' : ''}`}
         />
@@ -107,7 +107,7 @@ export default function SortMenu<T extends string>({
             className="flex min-h-11 w-full items-center justify-between rounded-[var(--r-sm)] px-3 text-left text-sm transition-colors hover:bg-[var(--accent-wash)] focus:bg-[var(--accent-wash)] md:min-h-9"
           >
             {option.label}
-            {option.value === value && <Check size={15} aria-hidden="true" />}
+            {option.value === value && <Check size={16} aria-hidden="true" />}
           </button>
         ))}
       </div>

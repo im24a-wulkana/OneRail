@@ -67,7 +67,7 @@ export default function Toaster() {
               aria-label="Dismiss"
               className="grid h-10 w-9 place-items-center text-[var(--text-faint)] transition-colors hover:text-[var(--text)]"
             >
-              <X size={14} />
+              <X size={16} />
             </button>
           </div>
         );
