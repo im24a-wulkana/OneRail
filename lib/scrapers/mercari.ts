@@ -110,6 +110,8 @@ export async function scrapeMercari(query: string, pages = DEFAULT_PAGES): Promi
       });
 
       if (!response.ok) {
+        // Later pages are a bonus; without the first one there is no answer.
+        if (page === 0) throw new Error(`status ${response.status}`);
         console.error(`Mercari search failed: ${response.status}`);
         break;
       }
@@ -139,7 +141,7 @@ export async function scrapeMercari(query: string, pages = DEFAULT_PAGES): Promi
     return raw.map((item, i) => toItem(item, titles[i] ?? item.name ?? '', rate));
   } catch (error) {
     console.error('Mercari scraper error:', error);
-    return [];
+    throw error;
   }
 }
 

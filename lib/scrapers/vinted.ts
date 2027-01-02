@@ -174,6 +174,10 @@ export async function scrapeVinted(query: string, pages = DEFAULT_PAGES): Promis
       }),
     );
 
+    if (!responses.some((r) => r.status === 'fulfilled' && r.value)) {
+      throw new Error('no page could be loaded');
+    }
+
     const items: Item[] = [];
     const seen = new Set<string>();
 
@@ -193,6 +197,6 @@ export async function scrapeVinted(query: string, pages = DEFAULT_PAGES): Promis
     return items;
   } catch (error) {
     console.error('Vinted scraper error:', error);
-    return [];
+    throw error;
   }
 }

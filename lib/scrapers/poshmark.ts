@@ -94,7 +94,11 @@ export async function scrapePoshmark(query: string, pages = DEFAULT_PAGES): Prom
         headers,
         signal: AbortSignal.timeout(REQUEST_TIMEOUT),
       });
-      if (!response.ok) break;
+      if (!response.ok) {
+        // Later pages are a bonus; without the first one there is no answer.
+        if (page === 0) throw new Error(`status ${response.status}`);
+        break;
+      }
 
       const data: PoshmarkResponse = await response.json();
       const posts = data.data ?? [];
@@ -115,7 +119,7 @@ export async function scrapePoshmark(query: string, pages = DEFAULT_PAGES): Prom
     return items;
   } catch (error) {
     console.error('Poshmark scraper error:', error);
-    return [];
+    throw error;
   }
 }
 

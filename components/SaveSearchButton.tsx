@@ -1,11 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { BookmarkPlus, Loader2 } from 'lucide-react';
 import type { Filters, Item } from '@/lib/types';
 import CheckDraw from './CheckDraw';
 import { toast } from '@/lib/toast';
+import SignInLink from './SignInLink';
 import { useSession } from './SessionProvider';
 
 interface SaveSearchButtonProps {
@@ -84,10 +84,10 @@ export default function SaveSearchButton({ query, filters, items }: SaveSearchBu
 
   if (!user) {
     return (
-      <Link href="/login" className="btn btn-ghost shrink-0 whitespace-nowrap text-sm" title="Sign in to save this search">
+      <SignInLink className="btn btn-ghost shrink-0 whitespace-nowrap text-sm" title="Sign in to save this search">
         <BookmarkPlus size={16} />
         Save search
-      </Link>
+      </SignInLink>
     );
   }
 

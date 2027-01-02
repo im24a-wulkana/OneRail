@@ -6,6 +6,7 @@ import { Suspense, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import HeaderSearch from './HeaderSearch';
 import RingMark from './RingMark';
+import SignInLink from './SignInLink';
 import ThemeToggle from './ThemeToggle';
 import { useSession } from './SessionProvider';
 
@@ -51,9 +52,7 @@ export default function Navbar() {
             Sign out
           </button>
         ) : (
-          <Link href="/login" className={linkClass}>
-            Sign in
-          </Link>
+          <SignInLink className={linkClass}>Sign in</SignInLink>
         ))}
     </>
   );

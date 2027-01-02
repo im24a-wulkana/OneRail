@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { searchAllPlatforms } from '@/lib/scrapers';
+import { MarketplacesUnreachableError, searchMarketplaces } from '@/lib/scrapers';
 import { rankByRelevance } from '@/lib/relevance';
 import { filterApparel } from '@/lib/apparel';
 import { getSql } from '@/lib/db';
@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
     // Opt-out so the UI can show the unfiltered pool on request.
     const strict = body?.strict !== false;
     const trimmed = query.trim();
-    const items = await searchAllPlatforms(trimmed);
+    const { items, unreachable } = await searchMarketplaces(trimmed);
 
     // Platform search is loose, so re-rank against the query and drop the
     // clearly-unrelated tail. Ordering is by relevance, which is what the
@@ -62,9 +62,13 @@ export async function POST(request: NextRequest) {
       total: kept.length,
       filtered: removed,
       nonApparelFiltered: nonApparel,
+      unreachable,
       query: trimmed,
     });
   } catch (error) {
+    if (error instanceof MarketplacesUnreachableError) {
+      return NextResponse.json({ error: 'The marketplaces could not be reached.' }, { status: 503 });
+    }
     console.error('Search API error:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight, ExternalLink, ImageOff, Maximize2, X } from 'lucide-react';
 import type { Item } from '@/lib/types';
 import { PLATFORMS, formatPrice, relativeTime } from '@/lib/platforms';
+import { useDialog } from '@/lib/useDialog';
 import AuthenticityCheck from './AuthenticityCheck';
 import LiquidHeart from './LiquidHeart';
 import ShareButton from './ShareButton';
@@ -25,8 +26,7 @@ export default function ListingDetail({
 }: ListingDetailProps) {
   const [active, setActive] = useState(0);
   const [broken, setBroken] = useState<Record<number, boolean>>({});
-  const closeRef = useRef<HTMLButtonElement>(null);
-  const previouslyFocused = useRef<HTMLElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   // Photos/description fetched on demand for platforms with thin search data.
   const [extra, setExtra] = useState<{ images: string[]; description: string | null } | null>(null);
   const [zoomed, setZoomed] = useState(false);
@@ -76,36 +76,19 @@ export default function ListingDetail({
     return () => controller.abort();
   }, [needsDetail, listingId, platformId]);
 
-  // Close on Escape, lock background scroll, and restore focus on exit.
-  useEffect(() => {
-    if (!item) return;
+  const isOpen = item !== null;
+  useDialog(dialogRef, isOpen, onClose);
 
-    previouslyFocused.current = document.activeElement as HTMLElement;
-    closeRef.current?.focus();
+  useEffect(() => {
+    if (!isOpen) return;
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        // Escape backs out of the lightbox first, then the modal.
-        setZoomed((isZoomed) => {
-          if (isZoomed) return false;
-          onClose();
-          return false;
-        });
-      }
       if (e.key === 'ArrowRight') setActive((i) => i + 1);
       if (e.key === 'ArrowLeft') setActive((i) => Math.max(0, i - 1));
     };
     document.addEventListener('keydown', onKey);
-
-    const { overflow } = document.body.style;
-    document.body.style.overflow = 'hidden';
-
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = overflow;
-      previouslyFocused.current?.focus?.();
-    };
-  }, [item, onClose]);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [isOpen]);
 
   if (!item) return null;
 
@@ -134,13 +117,13 @@ export default function ListingDetail({
       />
 
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="listing-title"
         className="thin-scroll relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-y-auto rounded-t-[var(--r-lg)] border border-[var(--hairline)] bg-[var(--bg)] shadow-[var(--shadow-lg)] sm:rounded-[var(--r-lg)]"
       >
         <button
-          ref={closeRef}
           type="button"
           onClick={onClose}
           aria-label="Close listing"
@@ -406,8 +389,17 @@ function Lightbox({
   onNext: () => void;
   onClose: () => void;
 }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useDialog(ref, true, onClose);
+
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/90">
+    <div
+      ref={ref}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Full-size photo"
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/90"
+    >
       <button
         type="button"
         onClick={onClose}

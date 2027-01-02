@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getSql } from '@/lib/db';
 import { getSessionUser } from '@/lib/auth';
-import { searchAllPlatforms } from '@/lib/scrapers';
-import type { Item } from '@/lib/types';
+import { searchMarketplaces } from '@/lib/scrapers';
+import type { Item, Platform } from '@/lib/types';
 
 /**
  * Re-checks the current price of a user's saved listings.
@@ -17,6 +17,7 @@ const MAX_REFRESH = 12;
 type FavoriteRow = {
   id: string;
   item_id: string;
+  platform: Platform;
   title: string;
   price: string | null;
   currency: string | null;
@@ -37,7 +38,7 @@ export async function POST() {
   try {
     // Oldest-checked first, so repeated runs work through the whole list.
     const rows = (await sql`
-      select id, item_id, title, price, currency, external_url
+      select id, item_id, platform, title, price, currency, external_url
       from favorites
       where user_id = ${user.id}
       order by price_checked_at asc nulls first
@@ -56,16 +57,19 @@ export async function POST() {
       currency: string | null;
     }[] = [];
     let unavailable = 0;
+    let skipped = 0;
 
     for (const row of rows) {
       const oldPrice = row.price != null ? Number(row.price) : null;
 
       let found: Item | undefined;
       try {
-        const results = await searchAllPlatforms(row.title);
-        found = results.find((i) => i.external_url === row.external_url);
+        const { items, unreachable } = await searchMarketplaces(row.title);
+        found = items.find((i) => i.external_url === row.external_url);
+        if (!found && unreachable.includes(row.platform)) throw new Error('inconclusive');
       } catch {
         // A failed search is not evidence the listing is gone; skip it.
+        skipped += 1;
         continue;
       }
 
@@ -110,7 +114,8 @@ export async function POST() {
 
     return NextResponse.json({
       success: true,
-      checked: rows.length,
+      checked: rows.length - skipped,
+      skipped,
       unavailable,
       changed,
     });

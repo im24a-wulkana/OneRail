@@ -89,10 +89,7 @@ export async function scrapeGrailed(query: string, limit = DEFAULT_LIMIT): Promi
       signal: AbortSignal.timeout(8000),
     });
 
-    if (!response.ok) {
-      console.error(`Grailed search failed: ${response.status}`);
-      return [];
-    }
+    if (!response.ok) throw new Error(`status ${response.status}`);
 
     const data = await response.json();
     // Past the 1000-hit ceiling Algolia returns an empty result set rather
@@ -107,7 +104,7 @@ export async function scrapeGrailed(query: string, limit = DEFAULT_LIMIT): Promi
       .map(toItem);
   } catch (error) {
     console.error('Grailed scraper error:', error);
-    return [];
+    throw error;
   }
 }
 

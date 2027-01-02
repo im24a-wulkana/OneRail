@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { AlertTriangle, Loader2, TrendingDown, TrendingUp, X, Scale } from 'lucide-react';
+import { useDialog } from '@/lib/useDialog';
 import type { Item, Platform } from '@/lib/types';
 import { PLATFORMS, formatPrice } from '@/lib/platforms';
 
@@ -77,6 +78,8 @@ export default function PriceComparison({ item }: { item: Item }) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialog(dialogRef, open, () => setOpen(false));
 
   const run = async () => {
     setIsLoading(true);
@@ -149,6 +152,7 @@ export default function PriceComparison({ item }: { item: Item }) {
             aria-hidden="true"
           />
           <div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="price-title"

@@ -77,6 +77,11 @@ export default function FavoritesContent() {
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error ?? 'failed');
 
+      if (data.checked === 0 && data.skipped > 0) {
+        setError('We couldn’t reach the marketplaces, so no prices were checked. Try again in a moment.');
+        return;
+      }
+
       const changed = Array.isArray(data.changed) ? data.changed.length : 0;
       setRefreshNote(
         changed > 0

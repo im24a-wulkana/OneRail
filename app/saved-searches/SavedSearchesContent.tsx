@@ -81,14 +81,20 @@ export default function SavedSearchesContent() {
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error ?? 'failed');
 
+      if (data.checked === 0 && data.skipped > 0) {
+        setError('We couldn’t reach the marketplaces, so nothing was checked. Try again in a moment.');
+        return;
+      }
+
       const found = (data.results ?? []).reduce(
         (sum: number, r: { newCount: number }) => sum + r.newCount,
         0,
       );
+      const missed = data.skipped > 0 ? ` ${data.skipped} couldn’t be checked.` : '';
       setNote(
-        found > 0
+        (found > 0
           ? `${found} new listing${found === 1 ? '' : 's'} across ${data.checked} search${data.checked === 1 ? '' : 'es'}.`
-          : `Checked ${data.checked} search${data.checked === 1 ? '' : 'es'} — nothing new.`,
+          : `Checked ${data.checked} search${data.checked === 1 ? '' : 'es'} — nothing new.`) + missed,
       );
       await load();
     } catch {

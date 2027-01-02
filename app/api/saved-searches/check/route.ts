@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSql } from '@/lib/db';
 import { getSessionUser } from '@/lib/auth';
-import { searchAllPlatforms } from '@/lib/scrapers';
+import { searchMarketplaces } from '@/lib/scrapers';
 import { filterApparel } from '@/lib/apparel';
 import { rankByRelevance } from '@/lib/relevance';
 import { applyFilters } from '@/lib/filters';
@@ -68,12 +68,16 @@ export async function POST(request: Request) {
 
     const results: { id: string; name: string; newCount: number; total: number }[] = [];
 
+    let skipped = 0;
+
     for (const row of rows) {
       let ids: string[] = [];
       let total = 0;
 
       try {
-        const raw = await searchAllPlatforms(row.query);
+        const { items: raw, unreachable } = await searchMarketplaces(row.query);
+        // Nothing found while a marketplace was down proves nothing either way.
+        if (raw.length === 0 && unreachable.length > 0) throw new Error('inconclusive');
         // Match what the user sees: same apparel filter, relevance ranking and
         // saved refinements, or the counts would not line up with the results.
         const { kept: wearable } = filterApparel(raw);
@@ -83,7 +87,9 @@ export async function POST(request: Request) {
         ids = visible.map((i) => i.id);
         total = visible.length;
       } catch {
-        // A failed run is not evidence of change; leave the row untouched.
+        // A failed run is not evidence of change; leave the row, and its
+        // "new" badge, untouched.
+        skipped += 1;
         continue;
       }
 
@@ -106,7 +112,7 @@ export async function POST(request: Request) {
       results.push({ id: row.id, name: row.name, newCount: fresh.length, total });
     }
 
-    return NextResponse.json({ success: true, checked: results.length, results });
+    return NextResponse.json({ success: true, checked: results.length, skipped, results });
   } catch (error) {
     console.error('Saved search check error:', error);
     return NextResponse.json({ error: 'Could not check saved searches.' }, { status: 500 });

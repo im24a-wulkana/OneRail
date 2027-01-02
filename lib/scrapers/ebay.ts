@@ -74,6 +74,7 @@ type EbayItem = {
 
 let cachedToken: { value: string; expiresAt: number } | null = null;
 
+/** Null when eBay has no credentials here; throws when it can't be reached. */
 async function getAccessToken(): Promise<string | null> {
   const id = process.env.EBAY_CLIENT_ID;
   const secret = process.env.EBAY_CLIENT_SECRET;
@@ -93,13 +94,10 @@ async function getAccessToken(): Promise<string | null> {
       signal: AbortSignal.timeout(REQUEST_TIMEOUT),
     });
 
-    if (!response.ok) {
-      console.error('eBay token request failed: ' + response.status);
-      return null;
-    }
+    if (!response.ok) throw new Error('status ' + response.status);
 
     const data = await response.json();
-    if (!data?.access_token) return null;
+    if (!data?.access_token) throw new Error('no token in the response');
 
     cachedToken = {
       value: data.access_token,
@@ -108,14 +106,14 @@ async function getAccessToken(): Promise<string | null> {
     return cachedToken.value;
   } catch (error) {
     console.error('eBay token error:', error);
-    return null;
+    throw error;
   }
 }
 
-export async function scrapeEbay(query: string, pages = DEFAULT_PAGES): Promise<Item[]> {
+export async function scrapeEbay(query: string, pages = DEFAULT_PAGES): Promise<Item[] | null> {
   // No credentials simply means the platform is off; not worth logging per search.
   const token = await getAccessToken();
-  if (!token) return [];
+  if (!token) return null;
 
   try {
     const headers = {
@@ -140,6 +138,10 @@ export async function scrapeEbay(query: string, pages = DEFAULT_PAGES): Promise<
       }),
     );
 
+    if (!responses.some((r) => r.status === 'fulfilled' && r.value)) {
+      throw new Error('no page could be loaded');
+    }
+
     const seen = new Set<string>();
     const items: Item[] = [];
 
@@ -155,7 +157,7 @@ export async function scrapeEbay(query: string, pages = DEFAULT_PAGES): Promise<
     return items;
   } catch (error) {
     console.error('eBay scraper error:', error);
-    return [];
+    throw error;
   }
 }
 

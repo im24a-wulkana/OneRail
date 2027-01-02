@@ -22,10 +22,10 @@ export default async function ForYouPage() {
             Create a free account to get listings picked from what you search for.
           </p>
           <div className="mt-7 flex justify-center gap-2">
-            <Link href="/register" className="btn btn-primary">
+            <Link href="/register?next=/for-you" className="btn btn-primary">
               Create account
             </Link>
-            <Link href="/login" className="btn btn-secondary">
+            <Link href="/login?next=/for-you" className="btn btn-secondary">
               Sign in
             </Link>
           </div>

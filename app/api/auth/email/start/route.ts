@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { EMAIL_RE, isEmailLoginConfigured, isSameOrigin, sendLoginLink } from '@/lib/emailLogin';
+import { safeNext } from '@/lib/safeNext';
 
 /** Emails a sign-in link. The answer is the same whether or not an account exists. */
 export async function POST(request: NextRequest) {
@@ -16,7 +17,7 @@ export async function POST(request: NextRequest) {
     }
 
     const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown';
-    const result = await sendLoginLink(email, ip, request.nextUrl.origin);
+    const result = await sendLoginLink(email, ip, request.nextUrl.origin, safeNext(body?.next));
     if (result === 'limited') {
       return NextResponse.json(
         { error: 'Too many links requested. Check your inbox, or try again later.' },

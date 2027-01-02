@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useSession } from './SessionProvider';
 import { AlertTriangle } from 'lucide-react';
 import GoogleButton from './GoogleButton';
+import { withNext } from '@/lib/safeNext';
 
 interface AuthFormProps {
   mode: 'login' | 'register';
@@ -16,6 +17,8 @@ interface AuthFormProps {
   emailLink?: boolean;
   /** Set when a Google account is waiting for this account's password. */
   linkEmail?: string;
+  /** Page to return to afterwards; already checked to be on this site. */
+  next?: string | null;
 }
 
 export default function AuthForm({
@@ -24,6 +27,7 @@ export default function AuthForm({
   googleFailed = false,
   emailLink = false,
   linkEmail,
+  next,
 }: AuthFormProps) {
   const isRegister = mode === 'register';
 
@@ -71,7 +75,7 @@ export default function AuthForm({
       // Pull the new session into context before navigating, so the nav
       // renders the signed-in state immediately.
       await refresh();
-      router.push('/for-you');
+      router.push(next ?? '/for-you');
       router.refresh();
     } catch {
       setError('Could not reach the server. Check your connection and try again.');
@@ -90,7 +94,7 @@ export default function AuthForm({
       const res = await fetch('/api/auth/email/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, next }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) setSentTo(email.trim());
@@ -151,7 +155,7 @@ export default function AuthForm({
       ) : (
         google && (
           <>
-            <GoogleButton />
+            <GoogleButton next={next} />
             <div className="my-5 flex items-center gap-3 text-xs text-[var(--text-faint)]">
               <span className="h-px flex-1 bg-[var(--hairline)]" />
               or
@@ -215,7 +219,7 @@ export default function AuthForm({
       <p className="mt-6 text-center text-sm text-[var(--text-muted)]">
         {isRegister ? 'Already have an account? ' : 'New here? '}
         <Link
-          href={isRegister ? '/login' : '/register'}
+          href={withNext(isRegister ? '/login' : '/register', next)}
           className="font-medium text-[var(--accent)] hover:underline"
         >
           {isRegister ? 'Sign in' : 'Create an account'}

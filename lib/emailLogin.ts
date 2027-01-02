@@ -1,6 +1,7 @@
 import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { getSecret, isAuthConfigured, type SessionUser } from './auth';
 import { getSql } from './db';
+import { withNext } from './safeNext';
 
 /**
  * Sign in with a link sent by email, through Brevo. The link is single use and
@@ -33,7 +34,12 @@ export function isSameOrigin(request: Request): boolean {
 
 export type SendResult = 'sent' | 'limited' | 'failed';
 
-export async function sendLoginLink(rawEmail: string, ip: string, origin: string): Promise<SendResult> {
+export async function sendLoginLink(
+  rawEmail: string,
+  ip: string,
+  origin: string,
+  next: string | null = null,
+): Promise<SendResult> {
   const sql = getSql();
   const secret = getSecret();
   if (!sql || !secret) return 'failed';
@@ -58,7 +64,7 @@ export async function sendLoginLink(rawEmail: string, ip: string, origin: string
   `;
 
   // After the #, so the token never reaches server logs or analytics.
-  const link = `${origin}/login/email#${token}`;
+  const link = `${origin}${withNext('/login/email', next)}#${token}`;
   try {
     const response = await fetch(BREVO_URL, {
       method: 'POST',

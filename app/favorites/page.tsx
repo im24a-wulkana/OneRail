@@ -29,10 +29,10 @@ export default async function FavoritesPage() {
               Create a free account to keep listings across every marketplace in one place.
             </p>
             <div className="mt-2 flex gap-2">
-              <Link href="/register" className="btn btn-primary">
+              <Link href="/register?next=/favorites" className="btn btn-primary">
                 Create account
               </Link>
-              <Link href="/login" className="btn btn-secondary">
+              <Link href="/login?next=/favorites" className="btn btn-secondary">
                 Sign in
               </Link>
             </div>

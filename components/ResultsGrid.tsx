@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { SearchX } from 'lucide-react';
-import type { Item, Filters } from '@/lib/types';
+import type { Item, Filters, Platform } from '@/lib/types';
+import { platformSentence } from '@/lib/platforms';
 import { applyFilters, type SortKey } from '@/lib/filters';
 import ItemCard from './ItemCard';
 
@@ -16,6 +17,8 @@ interface ResultsGridProps {
   filters: Filters;
   sortBy?: SortKey;
   isLoading?: boolean;
+  /** Marketplaces that didn't answer, so "no listings" may not be the whole story. */
+  unreachable?: Platform[];
   favorites?: Record<string, boolean>;
   onFavoriteToggle?: (item: Item) => void;
   onClearFilters?: () => void;
@@ -40,6 +43,7 @@ export default function ResultsGrid({
   filters,
   sortBy = 'relevance',
   isLoading = false,
+  unreachable = [],
   favorites = {},
   onFavoriteToggle,
   onClearFilters,
@@ -108,7 +112,9 @@ export default function ResultsGrid({
         <p className="max-w-sm text-sm text-[var(--text-muted)]">
           {filtered
             ? `All ${items.length} results were filtered out. Try widening your price range or clearing a filter.`
-            : 'Try a different search term — a brand name usually works better than a description.'}
+            : unreachable.length > 0
+              ? `${platformSentence(unreachable)} couldn’t be reached, so there may be listings we can’t show. Try again in a moment, or use a different search term.`
+              : 'Try a different search term — a brand name usually works better than a description.'}
         </p>
         <div className="mt-1 flex flex-wrap justify-center gap-2">
           {filtered && onClearFilters && (

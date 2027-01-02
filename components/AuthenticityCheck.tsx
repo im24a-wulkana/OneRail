@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Globe, Loader2, ShieldQuestion, X } from 'lucide-react';
-import Link from 'next/link';
+import { useDialog } from '@/lib/useDialog';
 import type { Item } from '@/lib/types';
+import SignInLink from './SignInLink';
 import { useSession } from './SessionProvider';
 
 type Concern = { area: string; observation: string; severity: 'low' | 'medium' | 'high' };
@@ -42,6 +43,8 @@ export default function AuthenticityCheck({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialog(dialogRef, open, () => setOpen(false));
   const [remaining, setRemaining] = useState<number | null>(null);
   const [deep, setDeep] = useState(false);
 
@@ -90,10 +93,10 @@ export default function AuthenticityCheck({
 
   if (!user) {
     return (
-      <Link href="/login" className="btn btn-secondary w-full text-sm">
+      <SignInLink className="btn btn-secondary w-full text-sm">
         <ShieldQuestion size={16} />
         Sign in to check for counterfeit signs
-      </Link>
+      </SignInLink>
     );
   }
 
@@ -126,6 +129,7 @@ export default function AuthenticityCheck({
             aria-hidden="true"
           />
           <div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="auth-title"

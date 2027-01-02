@@ -31,10 +31,10 @@ export default async function SavedSearchesPage() {
               Create a free account to pin the searches you care about and track new listings.
             </p>
             <div className="mt-2 flex gap-2">
-              <Link href="/register" className="btn btn-primary">
+              <Link href="/register?next=/saved-searches" className="btn btn-primary">
                 Create account
               </Link>
-              <Link href="/login" className="btn btn-secondary">
+              <Link href="/login?next=/saved-searches" className="btn btn-secondary">
                 Sign in
               </Link>
             </div>

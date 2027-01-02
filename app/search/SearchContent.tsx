@@ -1,8 +1,7 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Heart } from 'lucide-react';
 import type { Item, Filters, Platform } from '@/lib/types';
 import Odometer from '@/components/Odometer';
@@ -14,8 +13,11 @@ import SearchBar from '@/components/SearchBar';
 import SearchHistory from '@/components/SearchHistory';
 import SaveSearchButton from '@/components/SaveSearchButton';
 import ListingDetail from '@/components/ListingDetail';
+import SignInLink from '@/components/SignInLink';
 import { LIVE_PLATFORM_COUNT, spellNumber } from '@/lib/platforms';
 import { recordSearch } from '@/lib/history';
+import { setCurrentView, takeSearchView } from '@/lib/signInReturn';
+import { useDialog } from '@/lib/useDialog';
 import { useFavorites } from '@/lib/useFavorites';
 
 const SORT_OPTIONS: { value: SortKey; label: string }[] = [
@@ -40,6 +42,8 @@ export default function SearchContent() {
   const [apparelOnly, setApparelOnly] = useState(true);
   const [nonApparelFiltered, setNonApparelFiltered] = useState(0);
   const [openItem, setOpenItem] = useState<Item | null>(null);
+  const [unreachable, setUnreachable] = useState<Platform[]>([]);
+  const [attempt, setAttempt] = useState(0);
 
   // Reset refinements when the search term changes. Adjusting state during
   // render (rather than in an effect) avoids a second render pass showing the
@@ -82,6 +86,13 @@ export default function SearchContent() {
         const data = await response.json();
         const results: Item[] = Array.isArray(data.data) ? data.data : [];
         setItems(results);
+        setUnreachable(Array.isArray(data.unreachable) ? data.unreachable : []);
+        // Back from signing in: put the filters and sorting back as they were.
+        const view = takeSearchView(query);
+        if (view) {
+          setFilters(view.filters);
+          setSortBy(view.sortBy);
+        }
         setFilteredOut(typeof data.filtered === 'number' ? data.filtered : 0);
         setNonApparelFiltered(
           typeof data.nonApparelFiltered === 'number' ? data.nonApparelFiltered : 0,
@@ -99,7 +110,12 @@ export default function SearchContent() {
     })();
 
     return () => controller.abort();
-  }, [query, strict, apparelOnly]);
+  }, [query, strict, apparelOnly, attempt]);
+
+  useEffect(() => {
+    setCurrentView(query ? { query, filters, sortBy } : null);
+    return () => setCurrentView(null);
+  }, [query, filters, sortBy]);
 
   const counts = useMemo(() => {
     const acc: Partial<Record<Platform, number>> = {};
@@ -112,7 +128,9 @@ export default function SearchContent() {
     [items, filters, sortBy],
   );
 
-  const { favorites, toggleFavorite, requiresAuth, dismissAuthPrompt } = useFavorites();
+  const { favorites, toggleFavorite, itemAwaitingAuth, dismissAuthPrompt } = useFavorites();
+  const promptRef = useRef<HTMLDivElement>(null);
+  useDialog(promptRef, itemAwaitingAuth !== null, dismissAuthPrompt);
 
   const activeFilters = countActiveFilters(filters);
 
@@ -138,7 +156,7 @@ export default function SearchContent() {
           <p className="mt-1 text-sm text-[var(--text-muted)]" aria-live="polite">
             {isLoading ? (
               `Searching ${spellNumber(LIVE_PLATFORM_COUNT)} marketplaces…`
-            ) : (
+            ) : error ? null : (
               <span className="tnum">
                 <Odometer value={visibleCount} />
                 {activeFilters > 0 && items.length !== visibleCount
@@ -151,10 +169,13 @@ export default function SearchContent() {
           </p>
         </div>
 
-        <div className="-ml-4 flex w-[calc(100%+1rem)] items-center justify-between gap-1 sm:ml-0 sm:w-auto">
-          <SaveSearchButton query={query} filters={filters} items={items} />
-          <SortMenu value={sortBy} options={SORT_OPTIONS} onChange={setSortBy} />
-        </div>
+        {/* Saving now would record an empty baseline and later call everything new. */}
+        {!error && (
+          <div className="-ml-4 flex w-[calc(100%+1rem)] items-center justify-between gap-1 sm:ml-0 sm:w-auto">
+            <SaveSearchButton query={query} filters={filters} items={items} />
+            <SortMenu value={sortBy} options={SORT_OPTIONS} onChange={setSortBy} />
+          </div>
+        )}
       </div>
 
       {error && (
@@ -163,52 +184,63 @@ export default function SearchContent() {
           className="mb-6 flex items-start gap-3 rounded-[var(--r-md)] border border-[var(--danger)] bg-[var(--danger-wash)] px-4 py-3 text-sm text-[var(--danger)]"
         >
           <AlertTriangle size={18} className="mt-0.5 shrink-0" />
-          <span>{error}</span>
+          <span className="flex-1">{error}</span>
+          <button
+            type="button"
+            onClick={() => setAttempt((n) => n + 1)}
+            className="shrink-0 font-medium underline underline-offset-4"
+          >
+            Try again
+          </button>
         </div>
       )}
 
-      <div className="flex flex-col gap-5 md:flex-row md:gap-8">
-        <FilterPanel filters={filters} onFiltersChange={setFilters} counts={counts}>
-          {(nonApparelFiltered > 0 || !apparelOnly || filteredOut > 0 || !strict) && (
-            <Section title="Hide from results">
-              {(nonApparelFiltered > 0 || !apparelOnly) && (
-                <Switch
-                  checked={apparelOnly}
-                  onChange={() => setApparelOnly((v) => !v)}
-                  count={apparelOnly ? nonApparelFiltered : undefined}
-                >
-                  Not clothing
-                </Switch>
-              )}
-              {(filteredOut > 0 || !strict) && (
-                <Switch
-                  checked={strict}
-                  onChange={() => setStrict((v) => !v)}
-                  count={strict ? filteredOut : undefined}
-                >
-                  Loose matches
-                </Switch>
-              )}
-            </Section>
-          )}
-        </FilterPanel>
+      {/* After a failed search there is nothing to filter, and an empty grid
+          would claim there are no listings. */}
+      {!error && (
+        <div className="flex flex-col gap-5 md:flex-row md:gap-8">
+          <FilterPanel filters={filters} onFiltersChange={setFilters} counts={counts}>
+            {(nonApparelFiltered > 0 || !apparelOnly || filteredOut > 0 || !strict) && (
+              <Section title="Hide from results">
+                {(nonApparelFiltered > 0 || !apparelOnly) && (
+                  <Switch
+                    checked={apparelOnly}
+                    onChange={() => setApparelOnly((v) => !v)}
+                    count={apparelOnly ? nonApparelFiltered : undefined}
+                  >
+                    Not clothing
+                  </Switch>
+                )}
+                {(filteredOut > 0 || !strict) && (
+                  <Switch
+                    checked={strict}
+                    onChange={() => setStrict((v) => !v)}
+                    count={strict ? filteredOut : undefined}
+                  >
+                    Loose matches
+                  </Switch>
+                )}
+              </Section>
+            )}
+          </FilterPanel>
 
-        <div className="min-w-0 flex-1">
-          <ResultsGrid
-            items={items}
-            filters={filters}
-            sortBy={sortBy}
-            isLoading={isLoading}
-            favorites={favorites}
-            onFavoriteToggle={toggleFavorite}
-            onClearFilters={() => setFilters({})}
-            onOpen={setOpenItem}
-          />
+          <div className="min-w-0 flex-1">
+            <ResultsGrid
+              items={items}
+              filters={filters}
+              sortBy={sortBy}
+              isLoading={isLoading}
+              favorites={favorites}
+              onFavoriteToggle={toggleFavorite}
+              onClearFilters={() => setFilters({})}
+              onOpen={setOpenItem}
+              unreachable={unreachable}
+            />
+          </div>
         </div>
-      </div>
+      )}
 
-
-      {requiresAuth && (
+      {itemAwaitingAuth && (
         <div className="fixed inset-0 z-[75] flex items-end justify-center sm:items-center sm:p-6">
           <div
             className="absolute inset-0 bg-black/60"
@@ -216,6 +248,7 @@ export default function SearchContent() {
             aria-hidden="true"
           />
           <div
+            ref={promptRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="save-prompt-title"
@@ -229,12 +262,12 @@ export default function SearchContent() {
               Create a free account to keep listings from every marketplace in one place.
             </p>
             <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-              <Link href="/register" className="btn btn-primary flex-1">
+              <SignInLink to="/register" saveItem={itemAwaitingAuth} className="btn btn-primary flex-1">
                 Create account
-              </Link>
-              <Link href="/login" className="btn btn-secondary flex-1">
+              </SignInLink>
+              <SignInLink saveItem={itemAwaitingAuth} className="btn btn-secondary flex-1">
                 Sign in
-              </Link>
+              </SignInLink>
             </div>
             <button
               type="button"

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { takePendingSave } from './signInReturn';
 import { toast } from './toast';
 import type { Item } from './types';
 import { useSession } from '@/components/SessionProvider';
@@ -10,13 +11,13 @@ import { useSession } from '@/components/SessionProvider';
  *
  * Toggling updates the UI immediately and persists in the background; a failed
  * write rolls the icon back rather than leaving it lying about what's saved.
- * Signed-out visitors get `requiresAuth`, so the caller can prompt instead of
- * silently dropping the click.
+ * Signed-out visitors get `itemAwaitingAuth`, so the caller can prompt instead
+ * of silently dropping the click. That listing is saved once they sign in.
  */
 export function useFavorites() {
   const { user } = useSession();
   const [favorites, setFavorites] = useState<Record<string, boolean>>({});
-  const [requiresAuth, setRequiresAuth] = useState(false);
+  const [itemAwaitingAuth, setItemAwaitingAuth] = useState<Item | null>(null);
 
   // Clear during render on sign-out rather than in an effect, which would
   // cost an extra pass showing the previous user's hearts.
@@ -26,27 +27,6 @@ export function useFavorites() {
     setLastUserId(userId);
     setFavorites({});
   }
-
-  // Load the existing set once signed in, so hearts survive a reload.
-  useEffect(() => {
-    if (!user) return;
-
-    const controller = new AbortController();
-    (async () => {
-      try {
-        const res = await fetch('/api/favorites', { signal: controller.signal });
-        if (!res.ok) return;
-        const data = await res.json();
-        const saved: Record<string, boolean> = {};
-        for (const item of data.data ?? []) saved[item.id] = true;
-        setFavorites(saved);
-      } catch {
-        // Non-fatal: hearts start empty and toggling still works.
-      }
-    })();
-
-    return () => controller.abort();
-  }, [user]);
 
   const save = useCallback(async (item: Item, saved: boolean) => {
     setFavorites((prev) => ({ ...prev, [item.id]: saved }));
@@ -66,10 +46,43 @@ export function useFavorites() {
     }
   }, []);
 
+  // Load the existing set once signed in, so hearts survive a reload.
+  useEffect(() => {
+    if (!user) return;
+
+    const controller = new AbortController();
+    (async () => {
+      try {
+        const res = await fetch('/api/favorites', { signal: controller.signal });
+        if (!res.ok) return;
+        const data = await res.json();
+        const saved: Record<string, boolean> = {};
+        for (const item of data.data ?? []) saved[item.id] = true;
+        // Anything toggled while this was loading is newer than the answer.
+        setFavorites((prev) => ({ ...saved, ...prev }));
+      } catch {
+        // Non-fatal: hearts start empty and toggling still works.
+      }
+    })();
+
+    return () => controller.abort();
+  }, [user]);
+
+  // Finish the save that sent this person to sign in.
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      const item = takePendingSave();
+      if (item && (await save(item, true))) {
+        toast('Listing saved', { label: 'Undo', run: () => save(item, false) });
+      }
+    })();
+  }, [user, save]);
+
   const toggleFavorite = useCallback(
     async (item: Item) => {
       if (!user) {
-        setRequiresAuth(true);
+        setItemAwaitingAuth(item);
         return;
       }
       const saved = !(favorites[item.id] ?? false);
@@ -86,7 +99,7 @@ export function useFavorites() {
   return {
     favorites,
     toggleFavorite,
-    requiresAuth,
-    dismissAuthPrompt: useCallback(() => setRequiresAuth(false), []),
+    itemAwaitingAuth,
+    dismissAuthPrompt: useCallback(() => setItemAwaitingAuth(null), []),
   };
 }

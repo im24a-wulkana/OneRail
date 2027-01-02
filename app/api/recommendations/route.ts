@@ -52,6 +52,10 @@ export async function POST(request: Request) {
       interests.map((interest) => searchAllPlatforms(interest.query)),
     );
 
+    if (settled.every((result) => result.status === 'rejected')) {
+      return NextResponse.json({ error: 'The marketplaces could not be reached.' }, { status: 503 });
+    }
+
     const pooled: Item[] = [];
     const seen = new Set<string>();
     for (const result of settled) {

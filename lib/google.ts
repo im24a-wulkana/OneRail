@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { SignJWT, createRemoteJWKSet, jwtVerify, type JWTPayload } from 'jose';
 import { getSecret, isAuthConfigured, type SessionUser } from './auth';
 import { getSql } from './db';
+import { safeNext } from './safeNext';
 
 /**
  * "Continue with Google": OpenID Connect authorization-code flow with PKCE.
@@ -61,11 +62,11 @@ async function readSigned(name: string): Promise<JWTPayload | null> {
 }
 
 /** Remembers this attempt in a cookie and returns the Google URL to visit. */
-export async function startGoogleSignIn(origin: string): Promise<string> {
+export async function startGoogleSignIn(origin: string, next: string | null = null): Promise<string> {
   const state = random();
   const nonce = random();
   const verifier = random();
-  await setSigned(FLOW_COOKIE, { state, nonce, verifier });
+  await setSigned(FLOW_COOKIE, { state, nonce, verifier, next });
 
   const url = new URL(AUTHORIZE_URL);
   url.search = new URLSearchParams({
@@ -80,6 +81,11 @@ export async function startGoogleSignIn(origin: string): Promise<string> {
     prompt: 'select_account',
   }).toString();
   return url.toString();
+}
+
+/** The page this attempt should end on. Read it before finishing, which uses the cookie up. */
+export async function getGoogleReturn(): Promise<string | null> {
+  return safeNext((await readSigned(FLOW_COOKIE))?.next);
 }
 
 /** Checks Google's answer. Throws unless it is genuine and for this attempt. */

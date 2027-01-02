@@ -1,8 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { safeNext } from '@/lib/safeNext';
+import SignInLink from './SignInLink';
 import { useSession } from './SessionProvider';
 
 const post = (path: string, token: string) =>
@@ -49,7 +50,9 @@ export default function EmailLinkConfirm() {
         return;
       }
       await refresh();
-      router.replace('/for-you');
+      router.replace(
+        safeNext(new URLSearchParams(window.location.search).get('next')) ?? '/for-you',
+      );
       router.refresh();
     } catch {
       setState({ step: 'invalid', message: 'Could not reach the server. Reload to try again.' });
@@ -96,9 +99,9 @@ export default function EmailLinkConfirm() {
           <p role="alert" className="mt-2 text-sm text-[var(--text-muted)]">
             {state.message}
           </p>
-          <Link href="/login" className="btn btn-secondary mt-6 w-full">
+          <SignInLink className="btn btn-secondary mt-6 w-full">
             Back to sign in
-          </Link>
+          </SignInLink>
         </>
       )}
     </div>

@@ -45,7 +45,12 @@ export const LIVE_PLATFORM_COUNT = LIVE_PLATFORM_IDS.length;
 
 /** "Grailed, Vinted, Poshmark and Mercari JP" */
 export function livePlatformSentence(): string {
-  const names = LIVE_PLATFORM_IDS.map((id) => PLATFORMS[id].label);
+  return platformSentence(LIVE_PLATFORM_IDS);
+}
+
+/** Joins marketplace names for use inside a sentence. */
+export function platformSentence(ids: Platform[]): string {
+  const names = ids.map((id) => PLATFORMS[id].label);
   if (names.length <= 1) return names[0] ?? '';
   return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
