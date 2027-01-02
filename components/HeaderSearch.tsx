@@ -36,12 +36,15 @@ export default function HeaderSearch() {
     <div
       className={`order-last w-full md:order-none md:min-w-0 md:max-w-xl md:flex-1 ${query ? '' : 'search-expand'}`}
       onBlur={(e) => {
+        // The photo window lives in here and must not be folded away with it.
+        // Nor does focus really leave when the system's file picker opens.
+        if (e.currentTarget.querySelector('[role=dialog]') || !document.hasFocus()) return;
         // Folds away again when left empty.
         const typed = e.currentTarget.querySelector('input')?.value;
         if (!query && !typed && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
       onKeyDown={(e) => {
-        if (e.key === 'Escape') setOpen(false);
+        if (e.key === 'Escape' && !e.currentTarget.querySelector('[role=dialog]')) setOpen(false);
       }}
     >
       {/* Keyed on the query so the input follows the URL when it changes

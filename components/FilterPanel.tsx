@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, X } from 'lucide-react';
 import type { Filters, Gender, Platform } from '@/lib/types';
 import { PLATFORMS, LIVE_PLATFORM_IDS } from '@/lib/platforms';
@@ -9,6 +9,7 @@ import { GENDERS } from '@/lib/gender';
 import { selectedSizes } from '@/lib/filters';
 import { SIZE_GROUPS, type SizeGroupId } from '@/lib/sizes';
 import PriceSlider from './PriceSlider';
+import { useDialog } from '@/lib/useDialog';
 import { useGlide } from '@/lib/useGlide';
 
 const CONDITIONS = ['new', 'like new', 'good', 'fair'];
@@ -49,6 +50,18 @@ export default function FilterPanel({
   children,
 }: FilterPanelProps) {
   const [open, setOpen] = useState(false);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  useDialog(drawerRef, open, () => setOpen(false));
+
+  // The drawer is hidden on wide screens, so turning a tablet sideways has to
+  // close it. Left open, it would keep the page locked with nothing to close.
+  useEffect(() => {
+    if (!open) return;
+    const wide = window.matchMedia('(min-width: 768px)');
+    const close = () => setOpen(false);
+    wide.addEventListener('change', close);
+    return () => wide.removeEventListener('change', close);
+  }, [open]);
   const [sizeGroup, setSizeGroup] = useState<SizeGroupId>('alpha');
   const { container: sizeTabs, marker: sizeMarker } = useGlide<HTMLDivElement>(sizeGroup);
   const active = countActiveFilters(filters);
@@ -319,6 +332,7 @@ export default function FilterPanel({
             aria-hidden="true"
           />
           <div
+            ref={drawerRef}
             role="dialog"
             aria-modal="true"
             aria-label="Filters"
@@ -332,6 +346,7 @@ export default function FilterPanel({
                 onClick={() => setOpen(false)}
                 className="btn btn-ghost btn-icon !p-2"
                 aria-label="Close filters"
+                data-autofocus
               >
                 <X size={18} />
               </button>

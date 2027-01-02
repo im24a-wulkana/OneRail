@@ -16,7 +16,8 @@ function focusable(root: HTMLElement): HTMLElement[] {
 
 /**
  * Keyboard behaviour for a modal: moves focus in, keeps Tab inside, closes on
- * Escape, locks background scroll, and hands focus back when it closes.
+ * Escape, locks background scroll, and hands focus back when it closes. Focus
+ * starts on the first control, or on the one marked `data-autofocus`.
  */
 export function useDialog(ref: RefObject<HTMLElement | null>, open: boolean, onClose: () => void) {
   // Callers pass inline functions. Reading the latest one from a ref keeps a
@@ -33,7 +34,7 @@ export function useDialog(ref: RefObject<HTMLElement | null>, open: boolean, onC
     const id = Symbol('dialog');
     stack.push(id);
     const previous = document.activeElement as HTMLElement | null;
-    focusable(root)[0]?.focus();
+    (root.querySelector<HTMLElement>('[data-autofocus]') ?? focusable(root)[0])?.focus();
 
     const onKey = (e: KeyboardEvent) => {
       if (stack[stack.length - 1] !== id) return;

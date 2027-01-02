@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertTriangle, Camera, Loader2, X } from 'lucide-react';
+import { useDialog } from '@/lib/useDialog';
 import { useSession } from './SessionProvider';
 
 type Result = {
@@ -36,6 +37,9 @@ export default function ImageSearch() {
     setPreview(null);
     if (inputRef.current) inputRef.current.value = '';
   };
+
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialog(dialogRef, open, reset);
 
   const handleFile = async (file: File) => {
     if (file.size > MAX_BYTES) {
@@ -120,6 +124,7 @@ export default function ImageSearch() {
             aria-hidden="true"
           />
           <div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="img-title"
@@ -175,7 +180,10 @@ export default function ImageSearch() {
                     value={editable}
                     onChange={(e) => setEditable(e.target.value)}
                     onKeyDown={(e) => {
-                      if (e.key === 'Enter') search(editable);
+                      if (e.key !== 'Enter') return;
+                      // This sits inside the search form, which would submit its own text.
+                      e.preventDefault();
+                      search(editable);
                     }}
                     className="field"
                   />
